@@ -878,4 +878,383 @@ export const UZ = {
     linkAdmin: "Маълумот юклаш",
     linkAdminHint: "ҳудудий CSV юкланса, харита ва рейтинг очилади",
   },
+
+  // The largest namespace: three routes share it — /tarkib, /tarkib/[region] and
+  // /tarkib/mutaxassislik — because they read one dataset and one vocabulary.
+  tarkib: {
+    h1: "Врач ўринларининг қанчаси эгалланган?",
+    h1Region: (region: string) =>
+      `${region}да врач ўринларининг қанчаси эгалланган?`,
+    h1Spec: "Қайси лавозимда врач етишмовчилиги энг катта?",
+    // The download date is a documented fact about the source files, not a
+    // measurement, so it stays literal (manifest §3.5).
+    sourceShort:
+      "14 ҳудудий «Кадр» штат-таҳлил дафтари, 03.08.2026 да юклаб олинган",
+    pop: (n: string) => `${n} нафар ходим`,
+    backToNational: "Штат ва кадрлар",
+    finding: (pct: string, shtat: string, people: string, allPct: string) =>
+      `Врач штатининг ${pct} қисми ходим билан қопланган: ${shtat} ставкага ${people} нафар врач; барча тоифаларда бу кўрсаткич ${allPct}.`,
+    findingUnder: (
+      pct: string,
+      shtat: string,
+      people: string,
+      allPct: string,
+    ) =>
+      `Врач штатининг ${pct} қисми ходим билан қопланган: ${shtat} ставкага ${people} нафар врач; барча тоифаларда бу кўрсаткич ${allPct} — у ҳам штатдан паст.`,
+    regionFinding: (
+      region: string,
+      pct: string,
+      rank: string,
+      total: string,
+      natPct: string,
+    ) =>
+      `${region}: врач штатининг ${pct} қисми қопланган — энг пастдан ${rank}/${total}-ўрин, республикада ${natPct}.`,
+    regionFindingNone: (region: string, shtat: string) =>
+      `${region}: врач штати ${shtat} ставка, ходим йўқ — таъминланиш ҳисобланмайди.`,
+    ofStavka: (n: string) => `${n} ставкадан`,
+    ruleCounts: (people: string, gap: string) =>
+      `врачлар ${people} нафар · қопланмаган ${gap} ставка`,
+    ruleAlt: (
+      shtat: string,
+      people: string,
+      pct: string,
+      unc: string,
+      uncPct: string,
+    ) =>
+      `Штат ${shtat} ставка; ${people} нафар ходим билан қопланган — ${pct}; қопланмаган ${unc} ставка — ${uncPct}.`,
+    ruleAltBench: (
+      shtat: string,
+      people: string,
+      pct: string,
+      unc: string,
+      uncPct: string,
+      bench: string,
+    ) =>
+      `Штат ${shtat} ставка; ${people} нафар ходим билан қопланган — ${pct}; қопланмаган ${unc} ставка — ${uncPct}. Таққослаш белгиси: ${bench}.`,
+    benchRepublic: (pct: string) => `республика ўртачаси ${pct}`,
+    benchRepublicShort: (pct: string) => `республика ${pct}`,
+    benchNearly:
+      "республикадан деярли фарқ қилмайди (±0,5 фоиз пунктидан кам)",
+    benchInRepublic: (pct: string) => `республикада ${pct}`,
+    factBosh: "Расман бўш ставка",
+    factBoshBasis: (pct: string) => `врач штатининг ${pct}`,
+    factBoshBench: (stavka: string, pct: string) =>
+      `барча тоифаларда ${stavka} ставка (${pct})`,
+    factHidden: "Яширин бўш ставка",
+    // Two shapes of the same basis line: /tarkib prints the share in its own
+    // Figure, the region page has no such slot and carries the percent inline.
+    factHiddenBasis: "на банд, на бўш деб кўрсатилмаган",
+    factHiddenBasisPct: (pct: string) =>
+      `врач штатининг ${pct} — на банд, на бўш деб кўрсатилмаган`,
+    factHiddenBench: (stavka: string) =>
+      `расман эълон қилинганидан ${stavka} ставка кўп`,
+    factRisk: "Врачлар: 5 йилда пенсияга",
+    factRiskBasis: (pens: string, yaqin: string, total: string) =>
+      `${pens} пенсия ёшида + ${yaqin} яқин (баҳо), ${total} врачдан`,
+    factRiskBench: (pct: string) => `барча ходимларда ${pct}`,
+
+    whereTitle: "Қаерда — врач таъминоти, энг пастдан",
+    whereHint: "ходимлар сони ÷ штат бирликлари, 14 ҳудуд",
+    listCounts: (people: string, shtat: string) =>
+      `${people} нафар · ${shtat} ставка`,
+    mapAria: "Ўзбекистон ҳудудлари бўйича врач таъминоти харитаси",
+    tableVrachTitle: "Ҳудудлар кесими — врач ўринлари",
+    captionVrach: "Ҳудудлар бўйича врач штати, врачлар сони ва таъминот",
+    tableGapsTitle: "Врач етишмайдиган лавозимлар",
+    captionGaps: "Етишмаётган ставка бўйича сараланган лавозимлар",
+    compTitle: "Ходимлар таркиби",
+    compAria:
+      "Ходимлар таркиби: врачлар, ўрта ва кичик тиббиёт ходимлари, бошқалар",
+    cat: {
+      vrach: "Врачлар",
+      orta: "Ўрта тиббиёт ходимлари",
+      kichik: "Кичик тиббиёт ходимлари",
+      boshqa: "Бошқа ходимлар",
+      rest: "Нотиббий ва фармацевтика ходимлари",
+    },
+    bandsYosh: "Ёш гуруҳлари",
+    bandsStaj: "Иш стажи",
+    bandsToifa: "Малака тоифаси",
+    yosh: ["30 ёшгача", "30–39 ёш", "40–49 ёш", "50–59 ёш", "60 ёш ва катта"],
+    staj: ["0–4 йил", "5–9 йил", "10–19 йил", "20 йилдан юқори"],
+    toifa: ["Олий тоифа", "1 ва 2-тоифа", "Тоифасиз"],
+    tableAllTitle: "Ҳудудлар кесими — барча ходимлар",
+    captionAll: "Ҳудудлар бўйича штат, ходимлар, бўшлик ва йиллик оқим",
+    order: (list: string, under: string, total: string) =>
+      `Врач таъминоти энг паст учта ҳудуд — ${list} — врач ўринлари бўйича режа топширсин. ${total} тумандан ${under} таси 70% дан паст.`,
+    exportVrachLabel: "Врач кесимини Excel файлга юклаш",
+
+    col: {
+      region: "Ҳудуд",
+      district: "Туман (шаҳар)",
+      lavozim: "Лавозим",
+      cat: "Тоифа",
+      shtat: "Штат",
+      vrachShtat: "Врач штати",
+      people: "Ходимлар",
+      vrachPeople: "Врачлар",
+      taminl: "Таъминланиш",
+      vrachTaminl: "Врач таъминоти",
+      bosh: "Расман бўш",
+      boshRate: "Бўшлик даражаси",
+      hidden: "Яширин бўш ставка",
+      gap: "Етишмаётган ставка",
+      pens: "Пенсия ёшида",
+      risk5: "5 йилда пенсияга",
+      vrachRisk5: "Врачлар: 5 йилда пенсияга",
+      perPerson: "1 ходимга ўртача ставка",
+      dekret: "Декрет таътилида",
+      net: "Соф йиллик оқим",
+      under70: "70% дан паст туманлар",
+      indicator: "Кўрсаткич",
+      count: "Сони",
+      share: "Ходимлардан улуши",
+    },
+    // Column definitions, printed on the header `title`. Each one is the formula,
+    // because the same word means different things in the source workbook.
+    hint: {
+      taminl: "ходимлар ÷ штат бирликлари",
+      vrachTaminl: "врачлар ÷ врач штат бирликлари",
+      hidden: "штат − ходимлар − расман бўш",
+      risk5: "пенсия ёшида + пенсияга яқин (баҳо) ÷ ходимлар",
+      under70: "шу ҳудуддаги туманлардан нечтаси 70% дан паст",
+      perPerson: "банд ставка ÷ ходимлар сони",
+      boshRate: "расман бўш ÷ штат бирликлари",
+      net: "қабул қилинган − ишдан бўшаган",
+      gap: "штат бирликлари − ходимлар сони",
+    },
+    note: {
+      recalc:
+        "Таъминланиш = ходимлар ÷ штат бирликлари. Манба дафтардаги шу номли устун банд ставкага бўлгани учун кўрсаткич қайта ҳисобланган.",
+      hidden:
+        "Яширин бўш ставка = штат − ходимлар − расман бўш: на банд, на бўш деб кўрсатилмаган ставкалар.",
+      koefNat:
+        "«1 ходимга ўртача ставка» республика лавозим қаторларида ҳисобланмаган, шу боис бу жадвалда бу устун йўқ.",
+      tashkentFlow: (n: string) =>
+        `Тошкент шаҳрида қабул ва бўшаган сони бир хил — ${n} нафар; соф оқим 0 деб ўқилмасин.`,
+      dekretInside: (n: string) =>
+        `Декрет таътилидаги ${n} нафар ходим ҳар бир таъминланиш кўрсаткичи ичида ҳисобга олинган.`,
+      districtPct:
+        "Туман бўйича таъминланиш манбада тайёр фоиз сифатида берилган; ставкадаги етишмовчилик туман даражасида ҳисобланмайди.",
+    },
+    // Numbered, not named: all four are rendered as one list in band order and
+    // nothing else points at an individual member.
+    limits: {
+      "1":
+        "Аҳоли сони йўқ — 10 000 аҳолига норма ҳисобланмайди; бу маълумот «етарлими» саволига жавоб бермайди.",
+      "2":
+        "«Пенсияга яқин» — баҳо: 50–59 ёш гуруҳининг ярми, туғилган сана бўйича эмас (эркак 60 / аёл 55).",
+      "3": (date: string) =>
+        `Маълумот ${date} ҳолатига — сайтдаги энг эски тўплам; уни фақат янги деплой билан янгилаш мумкин.`,
+      "4":
+        "Декрет таътилидагилар ходимлар сони ичида: иш жойида эмас, лекин таъминланиш кўрсаткичига киради.",
+    },
+    unit: {
+      people: "нафар",
+      stavka: "ставка",
+    },
+    sheet: {
+      vrach: "Врач ўринлари",
+      umumiy: "Барча ходимлар",
+      tumanlar: "Туманлар кесими",
+    },
+    lessThanTenth: "0,1% дан кам",
+
+    districtsTitle: "Қаерда — туманлар, врач таъминоти бўйича энг пастдан",
+    districtsHint:
+      "манба дафтардан тайёр фоиз; ставкадаги етишмовчилик берилмаган",
+    captionDistricts: (region: string) =>
+      `${region} туманлари: штат, ходимлар, таъминланиш ва пенсия юки`,
+    catsTitle: "Тоифалар кесими",
+    captionCats:
+      "Ходимлар тоифалари бўйича штат, бўшлик, таъминланиш ва декрет",
+    regionGapsTitle: "Врач етишмайдиган лавозимлар",
+    captionRegionGaps:
+      "Ушбу ҳудудда етишмаётган ставка бўйича сараланган лавозимлар",
+    movementTitle: "Йиллик ҳаракат, жинс ва илмий даража",
+    captionMovement: (total: string) =>
+      `Кўрсаткичлар ва уларнинг ${total} нафар ходимдан улуши`,
+    mv: {
+      qabul: "Ишга қабул қилинган",
+      boshagan: "Ишдан бўшаган",
+      net: "Соф йиллик оқим",
+      dekret: "Декрет таътилида",
+      ayol: "Аёллар",
+      erkak: "Эркаклар",
+      fan: "Илмий даражали",
+    },
+    regionOrder: (
+      region: string,
+      under: string,
+      total: string,
+      list: string,
+    ) =>
+      `${region}нинг ${total} туманидан ${under} таси врач таъминоти бўйича 70% дан паст: ${list}.`,
+    regionOrderNone: (total: string) =>
+      `Барча ${total} туманда врач таъминоти 70% дан юқори.`,
+    regionOrderSpec: (
+      name: string,
+      shtat: string,
+      people: string,
+      pct: string,
+    ) => `Энг танқис лавозим — ${name}: ${shtat} ставкага ${people} нафар (${pct}).`,
+    exportDistrictsLabel: "Туманлар кесимини Excel файлга юклаш",
+    allRegions: "Барча ҳудудлар",
+    allRegionsHint: "14 ҳудуд, врач таъминоти бўйича рейтинг",
+
+    spec: {
+      pop: (n: string, regions: string) => `${n} лавозим · ${regions} ҳудуд`,
+      pickTitle: "Лавозим танланг",
+      search: "Лавозим номи бўйича қидириш… (мас. кардиолог)",
+      all: "Барчаси",
+      grp: {
+        vrach: "Врачлар",
+        orta: "Ўрта тиббиёт",
+        kichik: "Кичик тиббиёт",
+        boshqa: "Бошқа",
+        notibbiy: "Олий маълумотли нотиббий",
+        farm: "Провизор ва фармацевт",
+      },
+      count: (n: string) => `${n} лавозим`,
+      sortedByGap: "етишмаётган ставка бўйича сараланган",
+      empty: "Мос лавозим топилмади",
+      clearFilter: "Барча лавозимларни кўрсатиш",
+      finding: (
+        name: string,
+        pct: string,
+        shtat: string,
+        people: string,
+        gap: string,
+      ) =>
+        `${name}: штатнинг ${pct} қисми қопланган — ${shtat} ставкага ${people} нафар ходим, ${gap} ставка етишмайди.`,
+      findingFull: (
+        name: string,
+        pct: string,
+        shtat: string,
+        people: string,
+      ) =>
+        `${name}: штатнинг ${pct} қисми қопланган — ${shtat} ставкага ${people} нафар ходим; етишмовчилик йўқ.`,
+      findingNone: (name: string, shtat: string) =>
+        `${name}: ${shtat} ставка тасдиқланган, ходим йўқ.`,
+      // «ходимлар», not «врачлар»: this page selects one lavozim, which may sit
+      // in any staff group, so the doctor word would be false half the time.
+      ruleCounts: (people: string, gap: string) =>
+        `ходимлар ${people} нафар · қопланмаган ${gap} ставка`,
+      benchGroupShort: (group: string, pct: string) => `${group} бўйича ${pct}`,
+      benchGroup: (group: string, pct: string) =>
+        `${group} бўйича таъминланиш ${pct}`,
+      factBoshBasis: (pct: string) => `штатнинг ${pct}`,
+      factBoshBench: (pct: string, gap: string) =>
+        `етишмаётган ${gap} ставканинг ${pct}и`,
+      factKoefBasis: (band: string, people: string) =>
+        `банд ставка ÷ ходим — ${band} ÷ ${people}`,
+      benchKoef: (group: string, ratio: string) => `${group} бўйича ${ratio}`,
+      factRisk: "5 йилда пенсияга",
+      factRiskBasis: (pens: string, yaqin: string, total: string) =>
+        `${pens} пенсия ёшида + ${yaqin} яқин (баҳо), ${total} ходимдан`,
+      benchRisk: (group: string, pct: string) => `${group} бўйича ${pct}`,
+      whereTitle: (name: string) => `Қаерда — ${name}, ҳудудлар, энг пастдан`,
+      whereHint: "ходимлар ÷ штат бирликлари; шкала /tarkib билан бир хил",
+      mapAria: (name: string) => `${name} бўйича ҳудудлар таъминоти харитаси`,
+      tableTitle: "Ҳудудлар кесими",
+      captionRegions: (name: string) =>
+        `${name} бўйича 14 ҳудуд: штат, ходимлар, таъминланиш ва етишмовчилик`,
+      brokenNote:
+        "«—» — бу лавозимнинг айрим ҳудудлардаги манба қатори текширувдан ўтмади; пенсия ва декрет сони кўрсатилмади. Штат ва ходим сони ишончли.",
+      brokenShort: "манба қатори текширувдан ўтмади",
+      distTitle: "Туманлар кесими",
+      distServer:
+        "Туман кесимини кўриш учун юқоридаги рўйхатдан ёки харитадан ҳудудни танланг.",
+      distRegionLink: "Ҳудуд саҳифасига ўтиш",
+      distLoading: "Туманлар юкланмоқда…",
+      distEmpty: "Бу ҳудудда ушбу лавозим бўйича штат киритилмаган",
+      distError: "Туманлар маълумотини юклаб бўлмади",
+      captionDistricts: (region: string, name: string) =>
+        `${region} туманлари, ${name} бўйича`,
+      order: (name: string, gap: string, list: string) =>
+        `${name} бўйича ${gap} ставка етишмайди; энг паст учта ҳудуд — ${list} — тайёрлов ва ишга қабул режасини топширсин.`,
+      orderFull: (name: string, list: string) =>
+        `${name} бўйича штат тўлиқ қопланган; ҳудудлар орасидаги фарқ: ${list}.`,
+      exportLabel: "Ҳудудлар кесимини Excel файлга юклаш",
+      sheet: "Лавозим кесими",
+      navBtn: "Лавозимлар кесими",
+      navHint: "ҳар бир лавозим бўйича таъминланиш ва етишмаётган ставка",
+      allLavozims: "Барча лавозимлар",
+      allLavozimsHint: "танланган лавозим тозаланади",
+    },
+  },
+
+  admin: {
+    h1: "Янги ҳисоботни юклаш",
+    subtitle: "HRM ARGOS берган файлни юкланг — дашборд шу заҳоти янгиланади.",
+    password: "Админ пароли",
+    passwordPh: "Паролни киритинг",
+    passwordNote: "Парол учала маълумот тўпламига бирдай.",
+    liveLine: (date: string, uploaded: string) =>
+      `Ҳозир дашбордда: ${date} · юкланган ${uploaded}`,
+    // Names what the dashboard is showing instead, and uses the same two words
+    // as the ui.seed badge — «захира нусха» — so the two never look unrelated.
+    liveNone: "Ҳали ҳеч нарса юкланмаган — дашборд захира нусхани кўрсатмоқда.",
+    connSection: "Уланиш ҳисоботи (.xlsx)",
+    hisobotFile: "HRM ARGOS ҳисоботи (.xlsx)",
+    hisobotHint: "«Маълумотлар» ва «Ҳисобот» варақлари бор файл",
+    registryFile: "Реестр файли (.xlsx) — ихтиёрий",
+    registryHint: "Раҳбар/телефон/манзил билан бойитиш учун (кам ўзгаради)",
+    compSection: "Маълумот тўлдирилиши (кунлик CSV)",
+    compSubtitle:
+      "hrm.argos.uz дан олинган кунлик тўлдирилиш CSV файлини юкланг.",
+    compFile: "Тўлдирилиш CSV файли",
+    compHint:
+      "Файл номидаги сана ҳисобот санаси бўлади: HRM_tuldirilish_2026-07-24.csv",
+    compAvg: "Ўртача",
+    compOrgs: "Ташкилотлар",
+    compZero: "Ҳеч нарса киритмаган",
+    compBelow50: "50% дан паст",
+    compPublish: "Тўлдирилиш дашбордини янгилаш",
+    compHistory: "Юкланган кунлар",
+    penSection: "Кадрлар ва пенсия ёши (CSV)",
+    penSubtitle: "АРГОС расмий статистикасидан олинган кадрлар CSV файлини юкланг.",
+    penFile: "Пенсия ёши CSV файли",
+    penHint:
+      "Файл номидаги сана ҳисобот санаси бўлади: HRM_kadrlar_2026-08-06.csv",
+    penTotal: "Жами ходимлар",
+    penWorking: "Пенсия ёшида",
+    penReaching: "Шу йили етади",
+    penRegions: "Ҳудудлар",
+    penPublish: "Пенсия дашбордини янгилаш",
+    pickFile: "Файлни танланг",
+    parsing: "Файл ўқилмоқда…",
+    preview: "Юклашдан олдин текшириш",
+    validated: "Текширилди",
+    mismatch:
+      "Файлдаги йиғинди ҳисобланган йиғиндига мос эмас — юклаш мумкин, лекин фарқни текширинг.",
+    expectedGot: (expected: string, got: string) =>
+      `Файлда ${expected}, ҳисобланди ${got}.`,
+    warningsTitle: "Файлдан топилган изоҳлар",
+    publish: "Дашбордни янгилаш",
+    publishing: "Юкланмоқда…",
+    success: "Муваффақиятли янгиланди",
+    successHint: "Дашборд энг сўнгги маълумотни кўрсатмоқда.",
+    goDashboard: "Дашбордга ўтиш",
+    again: "Яна юклаш",
+    history: "Юкланган ҳисоботлар",
+    penHistory: "Юкланган ҳисоботлар",
+    records: (n: string) => `Ташкилотлар: ${n}`,
+    picked: (date: string, n: string) => `${date} · ташкилотлар: ${n}`,
+    pickedRegions: (date: string, n: string) => `${date} · ҳудудлар: ${n}`,
+    colDate: "Ҳисобот санаси",
+    colUploaded: "Юкланган вақти",
+    colFigure: "Кўрсаткич",
+    // Three parse errors, not one: each console accepts a different file from a
+    // different source, and the fix is naming that source.
+    errParse:
+      "Файлни ўқиб бўлмади. HRM ARGOS форматидаги .xlsx файл эканига ишонч ҳосил қилинг.",
+    compErrParse:
+      "CSV файлни ўқиб бўлмади. hrm.argos.uz дан олинган .csv файл эканига ишонч ҳосил қилинг.",
+    penErrParse:
+      "CSV файлни ўқиб бўлмади. АРГОС расмий статистикасидан олинган .csv файл эканига ишонч ҳосил қилинг.",
+    errAuth: "Парол қабул қилинмади. Қайта киритинг.",
+    errNoStore: "Сақлаш хизмати уланмаган. Тизим маъмурига мурожаат қилинг.",
+    errGeneric: "Юклаб бўлмади. Бир оздан сўнг қайта уриниб кўринг.",
+  },
 };
