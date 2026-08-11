@@ -6,7 +6,6 @@ import {
   ageBands,
   riskRamp,
   riskT,
-  riskColor,
 } from "../lib/pension-metrics.ts";
 import type { KadrlarStat } from "../lib/types.ts";
 
@@ -104,10 +103,10 @@ test("an empty region list yields a usable ramp", () => {
   assert.equal(riskT(0.5, ramp), 0.5);
 });
 
-test("worst is red and best is green, the opposite of rampColor", () => {
-  assert.equal(riskColor(1), "rgb(228, 72, 61)", "worst = red");
-  assert.equal(riskColor(0), "rgb(16, 160, 109)", "best = green");
-});
+// riskColor is gone: the ramp never flips direction any more, so a "worst =
+// red, best = green" assertion no longer describes anything the product draws.
+// The class index comes from classOf() in lib/scales.ts, which tests/scales.ts
+// pins, and riskT above is the only survivor of the pair.
 
 // --- pensionForecast ---------------------------------------------------------
 

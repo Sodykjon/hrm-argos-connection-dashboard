@@ -1,215 +1,188 @@
 @import "tailwindcss";
 
 /* ============================================================================
-   HRM ARGOS — National Monitoring Center
-   Live operations-room theme: deep navy, MoH-blue glow, signal-color status,
-   glass panels, calm real-time motion.
+   HRM ARGOS — design system v2 «clarity»
+   Navy chrome, light instrument canvas. One blue for what exists; vacancy is
+   the absence of ink. Nine colour tokens, seven type steps, no decoration.
+   Governed by docs/redesign/00-design-system.md — do not add a token here
+   without adding its rule there.
    ========================================================================== */
+
 @theme {
-  /* text */
-  --color-ink: #eaf1fb;
-  --color-ink-soft: #a7bad6;
-  --color-ink-faint: #7086a4;
+  /* Clear Tailwind's default palette so a non-token colour cannot be written.
+     `transparent`, `current` and `inherit` remain available as keywords. */
+  --color-*: initial;
 
-  /* surfaces */
-  --color-paper: #081222;
-  --color-surface: #0f2038;
-  --color-line: #223b5e;
-  --color-line-soft: #172c49;
+  /* --- surfaces --- */
+  --color-paper:  #F1F4F8;  /* page ground inside <main>                     */
+  --color-panel:  #FFFFFF;  /* panels, tables, rule-track ground, chrome text*/
+  --color-navy:   #0E2A52;  /* header, nav, footer — and nothing else        */
 
-  /* brand — Ministry-of-Health blue, glowing on dark */
-  --color-sov: #3fb6ff;
-  --color-sov-deep: #1f9bee;
-  --color-sov-soft: #12335099;
-  --color-band: #071020;
-  --color-band-2: #0d2140;
+  /* --- ink --- */
+  --color-ink:    #0E1B2A;  /* 17.37:1 on panel · 15.75:1 on paper           */
+  --color-ink-2:  #4C5D72;  /*  6.74:1 on panel ·  6.11:1 on paper           */
 
-  /* status signals */
-  --color-ul: #2fd07a;
-  --color-ul-soft: #10321f;
-  --color-un: #ff5a63;
-  --color-un-soft: #3a151b;
-  --color-och: #7488a6;
-  --color-och-soft: #1b2942;
-  --color-warn: #f7b23b;
+  /* --- lines --- */
+  --color-edge:   #7E8C9C;  /*  3.43:1 on panel — structural, never text     */
 
-  /* goal — gold */
-  --color-goal: #f7c14b;
-  --color-goal-soft: #33280f;
+  /* --- meaning: one each, no more --- */
+  --color-blue:   #15539E;  /* what exists: band, bar, line, link, focus     */
+  --color-alarm:  #B3261E;  /* a STATED threshold is breached. Max 3/screen. */
+  --color-target: #17643B;  /* a STATED target is met. Benchmark marker only.*/
 
-  /* elevation / glow */
-  --shadow-card: 0 1px 0 rgba(255,255,255,0.04) inset, 0 10px 30px rgba(0,0,0,0.45);
-  --shadow-lift: 0 18px 48px rgba(0,0,0,0.55), 0 0 0 1px color-mix(in srgb, var(--color-sov) 40%, transparent);
-  --shadow-band: 0 8px 30px rgba(0,0,0,0.5);
+  /* --- sequential map ramp: tints of --color-blue at equal CIE L* steps --- */
+  --color-ramp-1: #E1E9F2;  /* L* 92 — ink label                             */
+  --color-ramp-2: #AEC3DD;  /* L* 78 — ink label                             */
+  --color-ramp-3: #7B9EC8;  /* L* 64 — ink label                             */
+  --color-ramp-4: #4979B4;  /* L* 50 — panel label                           */
+  --color-ramp-5: #15539E;  /* L* 36 — panel label (= --color-blue)          */
+
+  /* --- type scale: 7 steps, no eighth --- */
+  --text-figure-xl: 2.75rem;   /* 44px */
+  --text-figure-xl--line-height: 1;
+  --text-figure-xl--letter-spacing: -0.02em;
+  --text-figure-xl--font-weight: 600;
+
+  --text-title: 1.75rem;       /* 28px */
+  --text-title--line-height: 1.214;
+  --text-title--letter-spacing: -0.01em;
+  --text-title--font-weight: 700;
+
+  --text-figure-md: 1.5rem;    /* 24px */
+  --text-figure-md--line-height: 1.167;
+  --text-figure-md--letter-spacing: -0.01em;
+  --text-figure-md--font-weight: 600;
+
+  --text-section: 1.125rem;    /* 18px */
+  --text-section--line-height: 1.444;
+  --text-section--letter-spacing: 0em;
+  --text-section--font-weight: 700;
+
+  --text-body: 1rem;           /* 16px */
+  --text-body--line-height: 1.5;
+  --text-body--letter-spacing: 0em;
+  --text-body--font-weight: 400;
+
+  --text-label: 0.875rem;      /* 14px */
+  --text-label--line-height: 1.429;
+  --text-label--letter-spacing: 0em;
+  --text-label--font-weight: 500;
+
+  --text-micro: 0.8125rem;     /* 13px — absolute floor */
+  --text-micro--line-height: 1.385;
+  --text-micro--letter-spacing: 0em;
+  --text-micro--font-weight: 400;
+
+  /* --- space, radius, elevation --- */
+  --spacing: 0.25rem;                /* 4px base: p-1..p-24 all land on scale */
+  --radius-panel: 0.375rem;          /* 6px — the only radius on a surface    */
+  --radius-chip: 0.25rem;            /* 4px — chips, buttons                  */
+  --shadow-pop: 0 2px 8px rgb(14 27 42 / 0.10);  /* sticky header + menu only */
+
+  /* --- layout --- */
+  --container-page: 77.5rem;         /* 1240px                                */
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 80rem;
 }
 
 @theme inline {
-  --font-sans: var(--font-golos), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, "Cascadia Code", monospace;
+  /* `inline` because these resolve against next/font variables on <html>. */
+  --font-sans:  var(--font-golos), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-pt-serif), Georgia, "Times New Roman", serif;
+  --font-mono:  var(--font-plex-mono), ui-monospace, "Cascadia Code", monospace;
 }
 
 @layer base {
-  :root { color-scheme: dark; }
+  :root { color-scheme: light; }
+
   html { -webkit-text-size-adjust: 100%; }
+
   body {
+    background: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: 1.5;
+    letter-spacing: 0;              /* Cyrillic counters stay open           */
     -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
-    letter-spacing: -0.006em;
-    background:
-      radial-gradient(1100px 560px at 12% -8%, rgba(63,182,255,0.10), transparent 60%),
-      radial-gradient(1000px 520px at 108% -6%, rgba(31,120,200,0.12), transparent 55%),
-      linear-gradient(180deg, #0a1526 0%, #081120 60%, #060e1a 100%);
-    background-attachment: fixed;
     min-height: 100dvh;
   }
-  body::before {
-    content: "";
-    position: fixed;
-    inset: -20% -20% auto -20%;
-    height: 70vh;
-    background:
-      radial-gradient(600px 300px at 30% 20%, rgba(63,182,255,0.07), transparent 70%),
-      radial-gradient(600px 300px at 75% 10%, rgba(47,208,122,0.045), transparent 70%);
-    filter: blur(30px);
-    z-index: -1;
-    animation: aurora 22s ease-in-out infinite alternate;
-    pointer-events: none;
+
+  /* Headings and the finding sentence are the serif's only territory. */
+  h1, h2, h3 { font-family: var(--font-serif); font-weight: 700; }
+  h1 { font-size: var(--text-title);   letter-spacing: -0.01em; }
+  h2 { font-size: var(--text-section); letter-spacing: 0; }
+  h3 { font-size: var(--text-body);    letter-spacing: 0; }
+
+  /* Focus: 2px / ≥3:1 on both sides, adopted from SC 2.4.13 as the house
+     floor because it is the only version of "focus visible" you can check
+     by looking at a screen. */
+  :focus-visible {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 2px;
+    border-radius: var(--radius-chip);
   }
-  h1, h2, h3 { letter-spacing: -0.02em; }
-  ::selection { background: color-mix(in srgb, var(--color-sov) 30%, transparent); }
-  :focus-visible { outline: 2px solid var(--color-sov); outline-offset: 2px; border-radius: 4px; }
+  .on-navy :focus-visible { outline-color: var(--color-panel); }
+
+  /* Nothing may be focused underneath the sticky chrome. */
+  :target, [id] { scroll-margin-top: 7rem; }   /* 112px = 100px chrome + 12  */
+
+  ::selection { background: color-mix(in srgb, var(--color-blue) 18%, transparent); }
   a, button { -webkit-tap-highlight-color: transparent; }
-  input::placeholder, textarea::placeholder { color: var(--color-ink-faint); }
-  select option { background: #0f2038; color: var(--color-ink); }
-  .scroll-quiet { scrollbar-width: thin; scrollbar-color: #2a4265 transparent; }
-  .scroll-quiet::-webkit-scrollbar { width: 8px; height: 8px; }
-  .scroll-quiet::-webkit-scrollbar-thumb { background: #26405f; border-radius: 8px; }
-  .scroll-quiet::-webkit-scrollbar-thumb:hover { background: #33547a; }
+  input::placeholder, textarea::placeholder { color: var(--color-ink-2); }
+
+  /* Tables: hairlines only, no zebra, one row height per density. */
+  table { border-collapse: collapse; width: 100%; }
+  caption { text-align: left; }
+  th, td { border-bottom: 1px solid color-mix(in srgb, var(--color-edge) 30%, transparent); }
+  th { font-weight: 600; }
+  th[scope="col"] { color: var(--color-ink-2); }
+
+  /* The scrollbar is a real affordance here — tables scroll sideways. */
+  .scroll-x { overflow-x: auto; scrollbar-width: thin;
+              scrollbar-color: var(--color-edge) transparent; }
 }
 
 @layer components {
-  .card {
-    background: linear-gradient(180deg, rgba(21,42,74,0.70), rgba(13,29,54,0.72));
-    border: 1px solid var(--color-line);
-    border-radius: 16px;
-    box-shadow: var(--shadow-card);
-    backdrop-filter: blur(10px);
+  /* A panel is justified only for a chart, a table, a map, or a link target. */
+  .panel {
+    background: var(--color-panel);
+    border: 1px solid color-mix(in srgb, var(--color-edge) 45%, transparent);
+    border-radius: var(--radius-panel);
+    padding: calc(var(--spacing) * 6);          /* 24px */
   }
-  .card-link { transition: box-shadow 0.2s ease, transform 0.2s ease, border-color 0.2s ease; }
-  .card-link:hover {
-    box-shadow: var(--shadow-lift);
-    transform: translateY(-2px);
-    border-color: color-mix(in srgb, var(--color-sov) 50%, var(--color-line));
-  }
-  .eyebrow {
-    font-family: var(--font-mono);
-    font-size: 0.66rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--color-ink-faint);
-  }
-  .tnum {
+  .panel .panel { border: 0; padding: 0; }      /* nesting is a defect: neutralise */
+
+  /* Every numeral in the product. Replaces .tnum — note: no tracking. */
+  .num {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum" 1;
-    letter-spacing: -0.01em;
+    letter-spacing: 0;
   }
-  .glow-ul { text-shadow: 0 0 24px color-mix(in srgb, var(--color-ul) 55%, transparent); }
-  .glow-un { text-shadow: 0 0 24px color-mix(in srgb, var(--color-un) 50%, transparent); }
-  .glow-sov { text-shadow: 0 0 24px color-mix(in srgb, var(--color-sov) 50%, transparent); }
-  .glow-goal { text-shadow: 0 0 20px color-mix(in srgb, var(--color-goal) 45%, transparent); }
-}
 
-/* ---- live / real-time motion ---- */
-@keyframes aurora {
-  0%   { transform: translateX(-4%) translateY(0); opacity: 0.85; }
-  100% { transform: translateX(4%) translateY(2%); opacity: 1; }
-}
-@keyframes livePulse {
-  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-ul) 65%, transparent); }
-  70%  { box-shadow: 0 0 0 8px color-mix(in srgb, var(--color-ul) 0%, transparent); }
-  100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-ul) 0%, transparent); }
-}
-.live-dot { animation: livePulse 2.2s ease-out infinite; }
-@keyframes shimmer { 0% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
-.syncing { position: relative; overflow: hidden; }
-.syncing::after {
-  content: "";
-  position: absolute; inset: 0;
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--color-sov) 22%, transparent), transparent);
-  transform: translateX(-120%);
-  animation: shimmer 1.1s ease-in-out;
-  pointer-events: none;
-}
-@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-.rise { animation: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
-@keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }
-.blink { animation: blink 1.1s steps(1) infinite; }
-
-/* gradient glow text (hero figures) */
-.text-grad {
-  background: linear-gradient(180deg, #eaf1fb, #8fd6ff);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 0 26px rgba(63,182,255,0.35));
-}
-.text-grad-ul {
-  background: linear-gradient(180deg, #d8ffe9, #2fd07a);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 0 26px rgba(47,208,122,0.35));
-}
-
-/* animated "breathing" gradient border */
-@property --bg-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
-.border-live { position: relative; }
-.border-live::before {
-  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px;
-  background: conic-gradient(from var(--bg-angle),
-    transparent 0deg,
-    color-mix(in srgb, var(--color-sov) 85%, transparent) 55deg,
-    transparent 130deg, transparent 220deg,
-    color-mix(in srgb, var(--color-ul) 85%, transparent) 295deg,
-    transparent 360deg);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor; mask-composite: exclude;
-  animation: spin-border 7s linear infinite;
-  pointer-events: none;
-}
-@keyframes spin-border { to { --bg-angle: 360deg; } }
-
-/* live activity marquee */
-@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-.marquee-track { animation: marquee 44s linear infinite; will-change: transform; }
-.marquee-track:hover { animation-play-state: paused; }
-
-/* ambient grid backdrop */
-body::after {
-  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background-image:
-    linear-gradient(rgba(63,182,255,0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(63,182,255,0.045) 1px, transparent 1px);
-  background-size: 46px 46px;
-  -webkit-mask-image: radial-gradient(120% 80% at 50% -10%, #000 18%, transparent 72%);
-  mask-image: radial-gradient(120% 80% at 50% -10%, #000 18%, transparent 72%);
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track { animation: none !important; }
-  .border-live::before { animation: none !important; }
-
+  /* Sufficient because nothing loops: every animation was deleted, not muted. */
   *, *::before, *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
+    transition-duration: 1ms !important;
+    animation: none !important;
   }
-  body::before { animation: none; }
 }
 
 @media print {
-  body { background: #fff; color: #0b1b2b; }
-  body::before { display: none; }
-  header, footer, nav, .no-print { display: none !important; }
-  .card { box-shadow: none; border-color: #cbd5e1; background: #fff; break-inside: avoid; backdrop-filter: none; }
-  .glow-ul, .glow-un, .glow-sov, .glow-goal { text-shadow: none; }
+  /* Leaders print for meetings. Provenance is a licence obligation and must
+     survive; only the interactive nav is dropped. */
+  body { background: #fff; }
+  nav, .no-print { display: none !important; }
+  header, footer { display: block !important; background: #fff; color: #000; }
+  .panel { break-inside: avoid; border-color: #999; }
+  a[href]::after { content: ""; }
 }

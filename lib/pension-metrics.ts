@@ -3,7 +3,6 @@
 // front of the Minister, and each can be wrong in a way a screenshot hides.
 
 import type { KadrlarStat } from "./types";
-import { rampColor } from "./format.ts";
 
 export interface PensionMetrics {
   /** Already past pension age, plus those reaching it this year. */
@@ -143,19 +142,16 @@ export function riskRamp(shares: number[]): RiskRamp {
   return { min: Math.min(...shares), max: Math.max(...shares) };
 }
 
-/** Position within the ramp: 1 = worst (highest share), 0 = best. */
+/**
+ * Position within the ramp: 1 = highest share, 0 = lowest. A class INDEX, not a
+ * colour. `riskColor` used to invert it so that "bad" came out red — the ramp
+ * does not flip any more (§4): dark is more of the named quantity and the panel
+ * title says whether more is worse. Colour now comes from
+ * `classOf("pensiyaEhtiyoj", share, ramp)` in lib/scales.ts and nowhere else.
+ */
 export function riskT(share: number, ramp: RiskRamp): number {
   const span = ramp.max - ramp.min;
   if (span <= 0) return 0.5; // flat spread — no region is worse than another
   const t = (share - ramp.min) / span;
   return t < 0 ? 0 : t > 1 ? 1 : t;
-}
-
-/**
- * rampColor() is green-at-high because connection and completion are
- * good-at-high. Pension exposure is bad-at-high, so the input is inverted —
- * without this the worst regions would be painted green.
- */
-export function riskColor(t: number): string {
-  return rampColor(1 - t);
 }
