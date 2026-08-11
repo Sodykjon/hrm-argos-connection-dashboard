@@ -140,7 +140,7 @@ export default async function SpecPage({
         gap > GAP_FLOOR
           ? {
               label: S.tarkib.spec.factBoshBench(
-                fmtPct(v[SV.bosh] / gap, 0),
+                fmtPct(v[SV.bosh] / gap, 1),
                 fmtStavka(gap),
               ),
             }
@@ -168,7 +168,8 @@ export default async function SpecPage({
     },
     {
       label: S.tarkib.spec.factRisk,
-      value: r5 === null ? "—" : fmtPct(r5, 0),
+      // figure-md ⇒ one decimal, like its basis line (00 §5, §13 item 26).
+      value: r5 === null ? "—" : fmtPct(r5, 1),
       basis:
         r5 === null
           ? S.tarkib.spec.brokenShort
@@ -181,7 +182,7 @@ export default async function SpecPage({
       // still true, and dropping it would leave the reader with nothing.
       benchmark:
         grpLabel && grpR5 !== null
-          ? { label: S.tarkib.spec.benchRisk(grpLabel, fmtPct(grpR5, 0)) }
+          ? { label: S.tarkib.spec.benchRisk(grpLabel, fmtPct(grpR5, 1)) }
           : undefined,
     },
   ];
@@ -379,7 +380,9 @@ export default async function SpecPage({
                     fmtInt(people),
                   )
           }
-          figure={shtat > 0 ? fmtPct(cov, 0) : "—"}
+          // One decimal, matching the sentence above and the rule below
+          // (00 §5, §13 item 26).
+          figure={shtat > 0 ? fmtPct(cov, 1) : "—"}
           denominator={S.tarkib.ofStavka(fmtStavka(shtat))}
           rule={{
             shtat,
@@ -416,7 +419,9 @@ export default async function SpecPage({
           // track, so it is stated as a chip instead.
           benchmark={
             grpCov !== null && grpCov >= 1 && grpLabel
-              ? { label: S.tarkib.spec.benchGroup(grpLabel, fmtPct(grpCov, 0)) }
+              ? // The same value the rule's benchmarkLabel prints — one
+                // measurement, one grammar (00 §5, §13 item 27).
+                { label: S.tarkib.spec.benchGroup(grpLabel, fmtPct(grpCov, 1)) }
               : undefined
           }
         />
@@ -446,6 +451,8 @@ export default async function SpecPage({
             data={mapData}
             hrefBase={`/tarkib/mutaxassislik?m=${cat.slug}&t=`}
             metricLabel={S.tarkib.col.taminl}
+            // A class break is a SCALE LABEL, not a measurement — digits 0 is
+            // correct here and only here (00 §5, §13 item 27).
             breakLabels={breaksOf("vrachTaminot").map((b) => fmtPct(b, 0))}
             ariaLabel={S.tarkib.spec.mapAria(cat.name)}
             describedById="spec-where"

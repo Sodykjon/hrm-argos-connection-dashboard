@@ -153,6 +153,16 @@ export interface ShtatRuleProps {
    * quantity on one screen.
    */
   valueText: string;
+  /**
+   * `md` only, default true. Pass `false` where the rule sits inside a container
+   * that prints the share itself — a `RankedList` row or a `DataTable` cell — so
+   * the same percentage is not painted twice about 40 px apart. This is the `xl`
+   * principle one size down (00 §3, §13 item 24): the rule draws its own value
+   * block only when nothing beside it does. `valueText` stays required either
+   * way — it feeds the `title` attribute and the sr-only sentence. No effect at
+   * `xl` or `sm`, where the block does not exist.
+   */
+  valueBlock?: boolean;
   /** «врачлар 75 252 нафар · қопланмаган 26 402 ставка» — xl and md only, formatted. */
   countsText?: string;
   /**
@@ -174,10 +184,13 @@ posts; at `shtat ≤ 12` a 3 px quarter-post tick is added between them. Right b
 `min(band, shtat) / shtat`. Overfill: hatched blue zone up to 25 % of track width, clipped at 125 %
 and closed with `»`. Unknown: 45° `--color-edge` hatch across the whole track. At `xl` the scale is
 labelled from `RULE_SCALE` and **no value block is drawn** — `Verdict` renders `<Figure size="xl">`
-above the track and that numeral is the value block. At `md` the value sits right. At `sm` the value
-is **not** inside the cell, it is the adjacent numeric column, so `sm` renders the track only (pass
-`valueText` anyway; it is used for the `title` attribute). Below 96 px of available width the track
-is hidden by a container query and the number stands alone.
+above the track and that numeral is the value block. At `md` the value sits right **unless
+`valueBlock={false}`**, which is how a `RankedList` row or a `DataTable` cell says "I print the share
+myself"; the governing rule is 00 §3's — *the share appears exactly once in the object the rule sits
+in*. At `sm` the value is **not** inside the cell, it is the adjacent numeric column, so `sm` renders
+the track only (pass `valueText` anyway; it is used for the `title` attribute). Wherever the block is
+not painted, `valueText` becomes the wrapper's `title`. Below 96 px of available width the track is
+hidden by a container query and the number stands alone.
 
 **Accessibility.** SVG is `aria-hidden="true"`; the sibling `<span class="sr-only">{alt}</span>` is
 the text alternative. No colour-only encoding: overfill is pattern-first, no-data is pattern-first.
@@ -381,7 +394,10 @@ and translatable. No ring, no donut, no second `figure-xl`.
 <Verdict
   sentence={S.tarkib.finding(fmtPct(0.74027, 1), fmtStavka(101654.25),
                              fmtInt(75252), fmtPct(1.07461, 1))}   // prose ⇒ 1 decimal
-  figure={fmtPct(0.74027, 0)}                                     // figure-xl ⇒ 0 decimals
+  figure={fmtPct(0.74027, 1)}                    // a MEASUREMENT ⇒ 1 decimal, in every slot
+                                                 // (00 §5, §13 item 27). Only a scale label —
+                                                 // a class break, an axis tick, a ruler mark —
+                                                 // takes 0, and there are three of those.
   denominator={S.tarkib.ofStavka(fmtStavka(101654.25))}
   rule={{ shtat: 101654.25, band: 75252, valueText: fmtPct(0.74, 1), alt: ruleAlt }}
 />
@@ -430,7 +446,13 @@ export function FactRow(props: FactRowProps): React.ReactElement;
 export type BenchmarkState = "met" | "below" | "neutral";
 
 export interface BenchmarkProps {
-  /** What it compares against: «мақсад 100%», «республика 74,0%», «14 дан 12-ўрин». */
+  /**
+   * What it compares against: «мақсад 100%», «республика 74,0%», «14 дан 12-ўрин».
+   * A MEASURED percentage in here carries ONE decimal, exactly like the figure it
+   * sits under: a chip is not a coarser register, and both earlier versions of the
+   * rounding rule were caught by a chip printing «74%» beside the same quantity's
+   * «74,0%» (00 §5, §13 items 26–27). A stated target is not a measurement.
+   */
   label: string;
   /** The signed difference, already formatted with its unit word. Omit when none. */
   delta?: string;
@@ -739,10 +761,14 @@ export interface RankedItem {
   name: string;
   /** Display label: regionLabel(name, lang), computed by the route. */
   label: string;
-  href: string;
+  /**
+   * Where the row goes. Optional only for an `offMap` group with no page of its
+   * own: an absent href renders a non-interactive row rather than a broken slug.
+   */
+  href?: string;
   /** 0..1 for geometry; null renders «маълумот йўқ» with a hatched bar. */
   value: number | null;
-  /** Already formatted: «53,8%» or «—». */
+  /** Already formatted: «53,8%» or «—». Printed ONCE, by the row (see Renders). */
   valueText: string;
   /** The absolute count behind the share, already formatted. Required. */
   countText: string;
@@ -794,10 +820,31 @@ export interface RankedListProps {
 export function RankedList(props: RankedListProps): React.ReactElement;
 ```
 
-**Renders.** `<ol>`; each `<li>` is a single `next/link` covering the whole row (≥ 24 px target):
-rank numeral, label, `md` rule or bar, `valueText`, `countText`, `›`. **All rows visible — no inner
-scroller, no pagination, no `max-h`.** Hover/focus sets the shared active region through
-`useRegionHover()` and tints the row `--color-paper` in 120 ms.
+**Renders.** `<ol>`; each `<li>` is a single `next/link` covering the whole row (≥ 24 px target).
+**All rows visible — no inner scroller, no pagination, no `max-h`.** Hover/focus sets the shared
+active region through `useRegionHover()` and tints the row `--color-paper` in 120 ms.
+
+The row is four columns, and only one of them is flexible (00 §13 items 23–24):
+
+| Column | Width | Content |
+|---|---|---|
+| rank | `w-5`, right | `i + 1`, `micro`/`ink-2`. An index, not a measurement. |
+| **identity** | **`flex-1`, all the remaining width** | `label` at the `label` step, **never end-truncated** — it wraps to a second line and carries `title`. Then `offMapHint` when the row is `offMap`. Then `countText` at `micro`/`ink-2`. |
+| rule | `w-28` (112 px), hidden below `sm` | the `md` `ShtatRule` with **`valueBlock={false}`**, or `Bar`. 112 px clears §3's 96 px floor and no more; every pixel here is one the name does not get. Below `sm` there is no track at all and the name takes the width. |
+| value | `w-16` (64 px), right | `valueText`. **This is the only place the share is printed.** |
+
+plus the `›` affordance. Three rules the layout is enforcing, each of which was broken once:
+
+1. **The label is the row's primary key and is never truncated.** «Тош…» is ambiguous between
+   Тошкент вилояти and Тошкент шаҳри, and both are rows of the same list. §6's identifying-column
+   rule — wrap to at most two lines, `title`, never end-truncate — applies to the board as well as
+   to the table. There is no abbreviation scheme: these are official names.
+2. **`countText` sits under the label, not in a column.** «1 682 нафар · 3 127 ставка» is ~195 px of
+   mono and the whole list column is ~393 px at `lg`; as a column it starved the name and wrapped
+   anyway. Under the label it is also visible below `md`, which floor 21 requires and a `md:block`
+   used to prevent.
+3. **The share is printed once.** The `md` rule is passed `valueBlock={false}` — without it the rule
+   paints its own value block and the row prints «53,8%» twice, 40 px apart (00 §3, §13 item 24).
 
 **Accessibility.** This list is the formal text alternative for the map, so its `id` is what the map
 points at. Keyboard focus follows the same order as the visual rank. Worst-three marking is a
@@ -1592,14 +1639,16 @@ const facts: [FactProps, FactProps, FactProps] = [
   { label: S.tarkib.factBosh, value: fmtStavka(n.vrach.bosh),
     basis: S.tarkib.factBoshBasis(fmtPct(n.vrach.bosh / n.vrach.shtat, 1)),
     benchmark: { label: S.tarkib.factBoshBench(fmtStavka(n.bosh),
-                                              fmtPct(n.bosh / n.shtat, 0)) } },
+                                              fmtPct(n.bosh / n.shtat, 1)) } },
   { label: S.tarkib.factHidden, value: fmtStavka(vrachHidden(n)),
     basis: S.tarkib.factHiddenBasis,
     benchmark: { label: S.tarkib.factHiddenBench(fmtStavka(vrachHidden(n) - n.vrach.bosh)) } },
-  { label: S.tarkib.factRisk, value: fmtPct(vrachRisk5Share(n), 0),   // figure-md ⇒ 0 decimals
+  // Every percentage on this fact is a MEASUREMENT, so every one of them takes
+  // digits 1 — the figure, the basis and the chip alike (00 §5, §13 item 27).
+  { label: S.tarkib.factRisk, value: fmtPct(vrachRisk5Share(n), 1),
     basis: S.tarkib.factRiskBasis(fmtInt(n.vrach.pens), fmtInt(n.vrach.yaqin),
                                   fmtInt(n.vrach.jismoniy)),
-    benchmark: { label: S.tarkib.factRiskBench(fmtPct(risk5Share(n), 0)) } },
+    benchmark: { label: S.tarkib.factRiskBench(fmtPct(risk5Share(n), 1)) } },
 ];
 
 // Band 3 — 14 geographic regions, worst doctor coverage first

@@ -65,9 +65,21 @@ export function fmtStavka(n: number): string {
 }
 
 /**
- * 0.6688 -> "66,9%". `digits` is decided by the SLOT, not by the route:
- * 0 in figure-xl / figure-md / a map label / a Benchmark chip, 1 in a table, a
- * ranked list, a rule's value block, a RampKey endpoint and in prose (§5).
+ * 0.6688 -> "66,9%". `digits` is decided by WHAT THE NUMBER IS, never by the
+ * slot it lands in (00 §5, §13 item 27):
+ *
+ *   MEASUREMENT  -> 1. A figure, a sentence, a table cell, a ranked row, a
+ *                   rule's value block, a benchmark marker label, a chip, a
+ *                   fact basis — all the same, because a reader perceives
+ *                   precision per quantity and two slots naming one quantity
+ *                   at two precisions read as two different numbers. The
+ *                   ministry's printed reports quote the one-decimal form.
+ *   SCALE LABEL  -> 0. A map class break, a chart axis tick, the ruler's
+ *                   0/25/50/75/100 % marks. These measure nothing; they are
+ *                   the graduations a measurement is read against.
+ *
+ * The only other zero is `fmtPctOf`'s denominator floor below, which is a
+ * statement about the measurement's own resolution, not about its slot.
  * `%` binds tight to the numeral in both languages — a deliberate deviation
  * from CLDR's ru-RU form, taken so one formatter serves both builds.
  */
@@ -83,6 +95,11 @@ export function fmtPct(value: number, digits: 0 | 1 = 1): string {
  *   total < 20  -> "3 / 14"  — the percentage is suppressed [num-12]
  *   total < 100 -> "27%"     — whole percent only [num-13]
  *   otherwise   -> fmtPct(n / total, digits)
+ *
+ * The `total < 100` zero is NOT the slot rule §13 item 27 abolished: below 100
+ * units one unit moves the share by more than a point, so the decimal would be
+ * precision the measurement does not have. It is a property of the number, like
+ * the one-decimal rule itself, and it survives.
  * The pair is joined with no-break spaces: «3 / 14» is one token to a reader
  * and must not break across a line. A total of 0 lands in the first branch, so
  * nothing here can divide by zero.

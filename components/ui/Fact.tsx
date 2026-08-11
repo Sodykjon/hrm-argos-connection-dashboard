@@ -14,7 +14,12 @@ import { Figure } from "./Figure";
 
 export interface FactProps {
   label: string;
-  /** figure-md, already formatted. Whole percent when it is a share (00 §5). */
+  /**
+   * figure-md, already formatted. A measured share carries ONE decimal — the
+   * same as its `basis` line, its `benchmark` chip and the table it comes from,
+   * because precision belongs to the quantity and not to the slot
+   * (00 §5, §13 item 27).
+   */
   value: string;
   /** The denominator/basis line. Required when `value` is a share (floor 21). */
   basis?: string;

@@ -211,12 +211,22 @@ appears at national, regional, district, specialty and table-cell scale without 
   100 % rule **is** the marker: pass `targetMet` to turn it `--color-target` when it is met, and
   carry the target's words and its date in the finding sentence and in `OrderBand.deadline`, which
   is where floor 23 requires them anyway. `ShtatRule` warns in dev when `benchmark === 1`.
-- **Value block** — right of the track at `md`/`sm`. At `xl` the value block is **not drawn by the
-  rule**: the `xl` rule always sits inside `Verdict`, which renders `<Figure size="xl">` above the
-  track, and that numeral *is* the value block. A rule that printed its own would put two 44 px
-  numerals of one quantity on one screen, breaching D2 and floor "exactly one `figure-xl` per route".
-  `valueText` is still required at `xl` — it feeds the `title` attribute and the `sr-only` sentence.
-  Tabular figures, always both the share and the two counts.
+- **Value block** — right of the track, at `md`, and **only where nothing else beside the rule
+  already prints the share**. The governing principle, which holds at all three sizes: *the share
+  appears exactly once in the object the rule sits in.*
+  At `xl` the rule draws no value block — it always sits inside `Verdict`, which renders
+  `<Figure size="xl">` above the track, and that numeral *is* the value block. A rule that printed
+  its own would put two 44 px numerals of one quantity on one screen, breaching D2 and floor
+  "exactly one `figure-xl` per route".
+  At `sm` the value is the table's own right-aligned column beside the cell, never inside it.
+  At `md` the same test applies one size down: inside a `RankedList` row or a `DataTable` cell the
+  container prints `valueText` itself, so the rule takes **`valueBlock={false}`** and paints none.
+  A standalone `md` rule — a Band 2 fact, a region or specialty panel — has nothing beside it and
+  keeps the block. `valueBlock` defaults to `true` and has no effect at `xl` or `sm`, where the
+  block does not exist.
+  `valueText` is required at every size regardless: wherever the block is not painted it feeds the
+  `title` attribute and the `sr-only` sentence. Tabular figures, always both the share and the two
+  counts.
 
 ### The five states
 
@@ -237,7 +247,7 @@ hue [enc-22, a11y-7].
 | Size | Use | Track | Ticks | Value |
 |---|---|---|---|---|
 | `xl` | Band 1, the governing figure | full column × **40 px** | tenths + majors, labelled `0 / 25 / 50 / 75 / 100 %` at `micro` | **none** — `Verdict`'s `Figure size="xl"` above the track is the value block |
-| `md` | Band 2 facts, ranked-list rows, region and specialty panels | full column × **20 px** | tenths + majors, unlabelled | right, `label` |
+| `md` | Band 2 facts, ranked-list rows, region and specialty panels | full column × **20 px** | tenths + majors, unlabelled | right, `label` — **`valueBlock={false}` inside a ranked row or a table cell**, where the container prints it |
 | `sm` | Table cell | fixed **96 × 8 px** | **100 % rule only**, plus the benchmark marker if any | never inside the cell — its own right-aligned column |
 | — | Below 96 px available width | **not drawn**; the number stands alone | | |
 
@@ -296,6 +306,10 @@ md — target met (targetMet, value 100 %)        Legend: █ band  ┃ 100 % ru
 │██████████████████████████████┃ 100 %                  ╲ no-data hatch (edge)
 └──────────────────────────────┃ ← the 100 % RULE itself turns --color-target;
                                   no second marker is drawn at x = 100 %
+
+md inside a RankedList row — valueBlock={false}: the rule paints NO value, the row prints it once
+ 1  Сирдарё вилояти             ┌──────────┃    53,8 %  ›
+    1 682 нафар · 3 127 ставка  │█████▏    ┃
 ```
 
 ---
@@ -475,8 +489,8 @@ Rules that follow:
 |---|---|
 | Head-count, organisations, posts (иш ўринлари) | Whole number. |
 | Ставка (fractional by nature) | Whole when ≥ 1 000; one decimal below 1 000; **never two** — `476029.55` renders `476 030` [enc-24]. |
-| Percentage in `figure-xl` / `figure-md`, on a map, in a `Benchmark` chip | **0 decimals.** |
-| Percentage in a table, a ranked list, a rule's `md`/`sm` value block, a `RampKey` endpoint, or prose (including the Хулоса sentence) | **1 decimal**, identical across the whole column including trailing zeros (`10,0%` beside `6,4%`) [num-3]. |
+| Percentage that is a **MEASUREMENT** — anywhere at all: `figure-xl`, `figure-md`, prose and the Хулоса sentence, a table cell, a ranked row, a rule's `md`/`sm` value block, a rule's `benchmarkLabel`, a `Benchmark` chip and its delta, a `Fact` basis, a `RampKey` endpoint | **1 decimal**, identical across the whole column including trailing zeros (`10,0%` beside `6,4%`) [num-3]. See the resolution beneath this table: **the slot never decides this.** |
+| Percentage that is a **SCALE LABEL** — a map class break, a chart axis tick, the ruler's `0 / 25 / 50 / 75 / 100 %` marks | **0 decimals.** These measure nothing. They are the graduations a measurement is read against, so an integer is what they are, and `60,0 %` on a class break is noise. |
 | Any share where the denominator < 20 | Print `n / N`; **suppress the percentage** [num-12]. |
 | Any share where the denominator < 100 | Whole percent only [num-13]. |
 | Any projected or estimated value | Rounder than the measured one: whole percent, head-counts to the nearest 100, and never a decimal a method cannot support [num-5]. |
@@ -487,23 +501,53 @@ Rules that follow:
 - **Every percentage shows its denominator in the same component** — as a second line, an `n / N` pair
   or an adjacent column [num-11, ex-16]. There is no exception.
 
-**Resolved: the digits argument is decided by the slot, not by the route.** Six of the seven route
-specs shipped one decimal in a `figure-xl` or `figure-md` slot and one shipped zero, so the same
-instrument printed two number grammars on adjacent screens. The rule above stands as written, because
-it is the research: [num-2] sets the boundary at type size — "at most one decimal anywhere on screen,
-and zero decimal places in any tile, badge or map label whose type size is ≥ 1.5rem", and 1.5rem is
-exactly `figure-md`; [num-tradeoff-3] applies it to this product by name — "keep one decimal in
-tables and rankings but show whole percent in the tiles and on the map, and state the spread
-explicitly in the key". A `Benchmark` chip is the figure's comparator and is read in the same glance
-as the figure, so it takes the figure's grammar.
+**RESOLVED (§13 item 27): precision belongs to the QUANTITY, not to the slot. A measured percentage
+carries one decimal in every slot; a scale label carries none.**
 
-The reader therefore meets each number once per register: «67%» as the hero, «66,9%» in the sentence,
-the rule's value block, the table and the ranked list. The two never sit in the same slot.
+Two earlier attempts assigned decimals by slot — §13 item 5 gave figures and chips 0 and everything
+else 1; §13 item 26 moved the figures to 1 and left the chips at 0. Both were wrong in the same way,
+and the second failure proved it. **A reader perceives precision per quantity, not per slot.** So any
+two slots naming the same quantity can contradict each other, and slot rules guarantee that sooner or
+later two of them will:
 
-**Grep gate (floor 37).** In `app/**/page.tsx`: every `fmtPct` reaching a `Figure` `value`/`figure`
-prop, a `Fact` `value:`, or a `Benchmark` `label:`/`delta:` is called with digits `0`; every other
-`fmtPct` on a *measured* value is called with digits `1`. Map class-break labels
-(`breaksOf(m).map(b => fmtPct(b, 0))`) are scale constants and stay at 0.
+- item 5 put «74%» (`figure-xl`) directly above «74,0%» (the computed sentence) on `/tarkib`, and
+  «54%» above «53,8%» on `/tarkib/sirdaryo`;
+- item 26 fixed those two and immediately produced «74,0%» (the `xl` rule's `benchmarkLabel`) 60 px
+  from «74%» (the `benchRepublic` chip) on `/tarkib/[region]` — the same quantity, `nat`, twice.
+
+The rule was what was wrong, not the screen. The replacement cannot produce a contradiction, because
+it never asks where a number is printed:
+
+> **A percentage that is a MEASUREMENT carries one decimal, in every slot — figure, prose, table,
+> ranked list, rule value block, benchmark marker label, chip, delta and fact basis alike. A
+> percentage that is a SCALE LABEL carries none.**
+
+The measurement side is settled externally as well as internally: these figures are quoted in the
+ministry's printed «Кадр» reports — Сирдарё's врач таъминоти is **53,8 %** throughout — and the
+dashboard may not contradict the minister's own papers. [num-2] is not overridden so much as
+returned to its scope: its justification is a reader scanning *a row of tiles* ("a minister reading a
+KPI tile needs the magnitude, not the tenth"), and D2 deleted the tile row, so the condition it was
+written for does not exist in this product. [num-3] — identical decimals for one quantity — governs
+instead, and now governs across the whole screen rather than within a column.
+
+The scale-label side is a real category, not an exception carved out to save call sites. A map class
+break (60 / 70 / 80 / 90 %), a chart axis tick and the ruler's 0 / 25 / 50 / 75 / 100 % marks are not
+measurements of anything: they are the graduations against which a measurement is read. An integer is
+what they *are*, and «60,0 %» on a break would assert a precision the break does not possess.
+
+**Unchanged by this rule**, because neither is about slots: absolute counts and ставка (the rows
+above), and the `< 100` denominator floor — below 100 units one unit moves the share by more than a
+point, so the decimal is precision the measurement does not have [num-13].
+
+The reader therefore meets one grammar per quantity, everywhere: «74,0%» is the hero, the sentence,
+the rule's value block, the marker label, the ranked row, the table cell **and the chip on the region
+page** — one number, one form, no slot in which it can disagree with itself.
+
+**Grep gate (floor 37).** Every `fmtPct` / `fmtPctOf` on a **measured** value is called with digits
+`1` — no exceptions for `Figure`, `Fact`, `Benchmark` or a rule's `benchmarkLabel`. Digits `0` is
+legal in exactly three places, all scale labels: `breaksOf(m).map(b => fmtPct(b, 0))`, a chart
+`axisLabel.formatter`, and `RULE_SCALE` in `lib/format.ts`. Each of the three carries a code comment
+saying it is a scale label, so a reader hunting stragglers can tell a survivor from an oversight.
 
 ---
 
@@ -672,7 +716,7 @@ this repo [audit-data §5.3]); the Excel export; the link to the named-organisat
 1  │ Врач штатининг 74,0 % қисми ходим билан қопланган: 101 654 ставкага      │
    │ 75 252 нафар врач; барча тоифаларда бу кўрсаткич 107,5 %.      (PT Serif)│200
    │                                                                           │
-   │  74%      ┌──────────────────────────────────────────────────────────┃   │
+   │  74,0%    ┌──────────────────────────────────────────────────────────┃   │
    │  (44px)   │████████████████████████████████████▏                     ┃   │
    │           └──────────────────────────────────────────────────────────┃   │
    │           0        25 %          50 %          75 %            100 % │   │
@@ -684,12 +728,14 @@ this repo [audit-data §5.3]); the Excel export; the link to the named-organisat
    ├──────────────────────────────────────────────────────────────────────────┤
 3  │ ҚАЕРДА — врач таъминоти, энг пастдан                          (section) │480
    │ ┌──── 5/12 ranked list ─────────┐ ┌──────── 7/12 map ──────────────────┐│
-   │ │ 1 Сирдарё   ███▏      53,8 % ›│ │                                    ││
-   │ │ 2 Тошкент в.███▍      56,5 % ›│ │      [choropleth, 5 classes,       ││
-   │ │ 3 Жиззах    ████      64,1 % ›│ │       edge-stroked polygons]       ││
-   │ │ … all 14 rows, no scroller    │ │                                    ││
-   │ │14 Андижон   ██████▏   91,3 % ›│ │ ▤ 60 ─ 70 ─ 80 ─ 90 %   ╲ маълумот ││
+   │ │ 1 Сирдарё вилояти ███▏ 53,8 %›│ │                                    ││
+   │ │   1 682 нафар · 3 127 ставка  │ │      [choropleth, 5 classes,       ││
+   │ │ 2 Тошкент вилояти ███▍ 56,5 %›│ │       edge-stroked polygons]       ││
+   │ │   … all 14 rows, no scroller  │ │                                    ││
+   │ │14 Андижон вилояти █████ 91,3%›│ │ ▤ 60 ─ 70 ─ 80 ─ 90 %   ╲ маълумот ││
    │ └───────────────────────────────┘ └────────────────────────── йўқ ─────┘│
+   │ The name is the row's primary key: it is never end-truncated, it wraps.  │
+   │ Its counts sit under it, and the share is printed ONCE, by the row.      │
    ├──────────────────────────────────────────────────────────────────────────┤
 4  │ ТАФСИЛОТ                                                                 │
    │ ┌──── Ҳудудлар кесими (14 қатор, врач таъминоти бўйича, пастдан) ──────┐ │ var
@@ -737,7 +783,7 @@ this repo [audit-data §5.3]); the Excel export; the link to the named-organisat
  │ қопланган: 101 654         │
  │ ставкага 75 252 нафар врач.│
  │                            │
- │ 74%                        │   still 44 px — no clamp
+ │ 74,0%                      │   still 44 px — no clamp
  │ ┌────────────────────────┃ │
  │ │█████████████▏          ┃ │
  │ └────────────────────────┃ │
@@ -750,9 +796,12 @@ this repo [audit-data §5.3]); the Excel export; the link to the named-organisat
  │ Яширин бўшлиқ   14 279     │
  ├────────────────────────────┤
 3│ ҚАЕРДА                     │  Ranked list FIRST, map second —
- │ 1 Сирдарё  ███▏   53,8 % › │  on mobile the map is always
- │ 2 Тошкент в███▍   56,5 % › │  below, at 320 px tall.
- │ … 14 rows …                │
+ │ 1 Сирдарё вилояти   53,8 %›│  on mobile the map is always
+ │   1 682 нафар · 3 127      │  below, at 320 px tall.
+ │   ставка                   │  NO rule below 640 px: under
+ │ 2 Тошкент вилояти   56,5 %›│  96 px of track the length is
+ │ … 14 rows …                │  not comparable, so the name
+ │                            │  and its counts take the width.
  │ ┌────── map, 320 px ─────┐ │
  │ └────────────────────────┘ │
  ├────────────────────────────┤
@@ -1136,6 +1185,11 @@ Replaces `app/globals.css` in full. Paste as-is.
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum" 1;
     letter-spacing: 0;
+    /* The separator stays U+00A0 (CLDR, lib/format.ts, pinned by a test, and it
+       must survive copy-paste). Plex Mono gives it a full 0.6em cell — a digit's
+       width — so «12 123» reads as two numbers. Presentation-only correction:
+       a 0.3em gap, half a digit, visible at 13px and at 44px alike. */
+    word-spacing: -0.3em;
   }
 
   .sr-only {
@@ -1252,9 +1306,11 @@ or a grep — none requires asking the implementer what they meant.
 35. `echarts.use([...])` does not include `PieChart`.
 36. No `font-size` in the codebase resolves outside the seven type tokens, and no responsive rule
     changes one — `figure-xl` is 44 px at 320 px and at 1920 px.
-37. Every `fmtPct` reaching a `Figure` `value`/`figure` prop, a `Fact` `value:`, or a `Benchmark`
-    `label:` is called with digits **0**; every `fmtPct` on a measured value anywhere else is called
-    with digits **1** (§5). Map class-break labels are scale constants and stay at 0.
+37. Every `fmtPct`/`fmtPctOf` on a **measured** percentage is called with digits **1**, whatever slot
+    it lands in — figure, prose, table, ranked row, rule value block, `benchmarkLabel`, `Benchmark`
+    `label:`/`delta:`, `Fact` basis (§5). Digits **0** appears in exactly three places, all **scale
+    labels**, each carrying a comment that says so: map class breaks, a chart `axisLabel.formatter`,
+    and `RULE_SCALE`. A fourth zero is a defect, not a style.
 38. No `ShtatRule` anywhere is passed `benchmark={1}` (§3); a dev build warns on it.
 39. `TotalRow.cells.length === columns.length - 1` on every table (`21-components §1.22`), and
     `DataRow.cells.length === columns.length`. Both asserted at dev time.
@@ -1273,6 +1329,13 @@ Three reviewers examined the spec set and returned 21 findings. Each was re-veri
 files and against `data/tarkib-2026-08-03.json` before anything was changed. **20 applied, 2
 rejected in part.** Every figure quoted below was recomputed from the bundled data, not copied from
 the review.
+
+Items **23–27** were added later, by a second pass that read the *rendered* page rather than the
+specs. They are the findings a spec review cannot produce: two are two correct rules colliding in
+one object, one is column arithmetic that only a browser performs, one is a font metric, and the
+last is a rule that was generating contradictions faster than they could be fixed. Where an item
+below overturns something in the body of this document, **§13 wins**; where two items below
+disagree, the **higher number** wins (27 supersedes 26 supersedes 5).
 
 ### Blocking — applied
 
@@ -1320,6 +1383,23 @@ against it: `overview §2.2`, `toldirilish`, `vakansiya`, `pensiya` and `tarkib`
 above-the-fold claim at the reference laptop **1366 × 768** (floor 16), where the nav is a single
 44 px row and the chrome is exactly 100 px. Nothing needed re-stating; the mobile chrome height is
 now written on the wireframes so the question does not come back.
+
+### Render pass — defects found by looking at the built page
+
+The first three-band build of `/tarkib` and `/tarkib/[region]` was rendered at full resolution and
+read as a reader would read it. Four defects came out of that pass; none of them is visible in a
+spec, and two of them exist only *because* two correct rules met in one object. **Item 27 is the
+pass's most important finding and did not come from the render at all — it came from item 26's own
+fix failing in a new place, which is what finally identified the rule as the defect.** Items 23–27
+continue the numbering above.
+
+| # | Finding | Resolution |
+|---|---|---|
+| 23 | **Blocking.** `RankedList` truncated the region label to three or four characters — «Сир…», «Тош…», «Жиз…» — and **two rows read «Тош…»**: rank 2 Тошкент вилояти and rank 5 Тошкент шаҳри. The name is the row's primary key, so the decision object of Band 3 was unreadable and ambiguous. Cause: five fixed columns (rank 24, rule 144, value 72, count 112, chevron) plus 60 px of gaps and 16 px of padding = 435 px of a 5/12 list column that is **393 px wide at `lg`**, leaving the label the remainder, which was negative. | The label is the only flexible column and is **never end-truncated** — §6's identifying-column rule, which the board had not inherited. It wraps to a second line and carries `title`. The fixed columns were cut to what their content needs: rank 24 → 20, rule 144 → **112** (the floor below which §3 refuses to draw is 96), value 72 → **64** («100,0%» is 50 px in Plex Mono at `label`). `countText` **leaves the row and sits under the label**, where 195 px of mono text fits; as a column it was 112 px wide and wrapped anyway. Two gains beyond the fix: the count is now visible below `md`, where a `md:block` used to drop it — floor 21 wants the denominator at every width — and the label gets 231 px at the 1240 px container, 126 px at 1024 px, 185 px at 360 px. No abbreviation scheme: these are official names. |
+| 24 | **Blocking.** Every ranked row printed the same share twice, ~40 px apart: «53,8%» in the `md` rule's value block and «53,8%» again in the row's own value column. Both were specified — `21-components §1.18` lists the `md` rule *and* `valueText`, and §3 had the `md` rule paint its own value block — so the implementer obeyed two rules and shipped a duplication. | The `xl` precedent (consequential 1) is generalised into a property of the instrument: **the share appears exactly once in the object the rule sits in.** New prop **`ShtatRule.valueBlock?: boolean`** (default `true`, `md` only): `false` where the container prints the share itself. `RankedList` passes it; `DataTable` needs nothing because `sm` never had a value block. `valueText` stays required at every size — it feeds the `title` attribute and the sr-only sentence. §3's value-block bullet, its sizes table and its ASCII, and `21-components §1.1`/`§1.18`, restated so the spec now matches. |
+| 25 | **Serious.** The U+00A0 thousands separator rendered as a **double-width gap** in Plex Mono: the character occupies a full 0.6em cell — exactly a digit's width — so the fact figures «12 123» and «14 279» each read as two numbers rather than one. | Presentation only. The character stays U+00A0: it is CLDR's for `uz-Cyrl-UZ` and `ru-RU`, it is what `lib/format.ts` emits, `tests/format.test.ts` pins the codepoint, and it has to survive a copy-paste into a ministry report. `.num` gains **`word-spacing: -0.3em`**, leaving a 0.3em gap — half a digit — which is 3,9 px at `micro` and 13,2 px at `figure-xl`: still plainly a separator at both ends of the scale, never a second number. `em`, so it tracks the type step. It also brings the word gaps inside a mixed `.num` string («1 682 нафар · 3 127 ставка») from 0.6em down to a normal 0.3em word space. |
+| 26 | **Serious.** The governing figure and the sentence above it stated **one quantity at two precisions**: `/tarkib` «74%» over «74,0%», `/tarkib/sirdaryo` «54%» over «53,8%». Produced by two correct rules meeting: §5 set `figure-xl`/`figure-md` at 0 decimals and prose at 1, and Band 1 puts them 200 px apart. | **§5 overturned for the two figure slots: a percentage in `figure-xl`/`figure-md` carries 1 decimal.** The deciding reason is external — these exact figures are quoted in the ministry's printed «Кадр» reports (Сирдарё is **53,8 %** throughout) and the dashboard may not contradict the minister's own papers. [num-2] justifies 0 decimals by comparison speed across *a row of tiles*; D2 deleted the tile row, so the condition it was written for does not exist here, while [num-3] (identical decimals for one quantity) now applies inside the band. Unchanged: absolute counts and ставка; map class-break labels (scale constants); `Benchmark` chips, which by D2 always state a **different** quantity from their figure and therefore cannot contradict it. §5's rounding table, its resolution paragraph, floor 37 and both §7 wireframes updated; six call sites in `app/tarkib/**` moved to digits `1`. **Superseded three days later by item 27**, which found this fix incomplete for the reason stated there. |
+| 27 | **The slot-based rounding rule is the defect.** Item 26 fixed «74%» over «74,0%» and immediately produced a new pair one page along: `/tarkib/[region]` printed the republic's coverage as «74,0%» on the `xl` rule's `benchmarkLabel` and «74%» in the `benchRepublic` chip, 60 px apart — the same quantity, `nat`, at two precisions. Items 5 and 26 had both assigned precision by **slot** (figure / prose / table / chip). A reader perceives precision by **quantity**, so any two slots naming one quantity can contradict each other, and a slot rule guarantees that eventually two will. Three attempts, three contradictions: the rule was generating them. | Replaced with a rule that cannot: **a percentage that is a MEASUREMENT carries one decimal in every slot — figure, prose, table, ranked list, rule value block, benchmark marker label, chip, delta and fact basis alike; a percentage that is a SCALE LABEL carries none.** Scale labels are a real category, not a carve-out: a map class break, a chart axis tick and the ruler's 0/25/50/75/100 % marks measure nothing — they are the graduations a measurement is read against, so an integer is what they *are*. Applied: six further call sites in `app/tarkib/**` (four `Benchmark` chips, one `Fact` basis comparator, one chip that is also a marker label) moved to digits `1`; the three surviving zeros each gained a comment naming it a scale label so a straggler can be told from a survivor. Untouched, because neither is about slots: counts and ставка, and `fmtPctOf`'s `< 100` denominator floor [num-13]. §5's rounding table now keys on measurement-versus-scale rather than on slot; floor 37 rewritten to grep for it. **This closes the open item item 26 recorded.** No dictionary string changed — every converted value was already a `${…}` parameter, so `uz.ts`/`ru.ts` stayed shape-identical. |
 
 ### Consequential changes the findings did not name
 

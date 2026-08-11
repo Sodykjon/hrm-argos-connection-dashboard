@@ -110,13 +110,22 @@ export function RankedList({
           const isActive = active === it.name;
           const inner = (
             <>
-              <span className="num w-6 shrink-0 text-right text-micro text-ink-2">
+              <span className="num w-5 shrink-0 text-right text-micro text-ink-2">
                 {/* The rank is the row's position, which the route has already
                     decided by sorting; it is an index, not a measurement. */}
                 {i + 1}
               </span>
+              {/* The identifying zone: the only flexible column on the row, so
+                  every fixed column beside it is sized to its own content and the
+                  remainder belongs to the name. */}
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-label text-ink">
+                {/* The label is the row's primary key and is NEVER end-truncated
+                    — «Тош…» is ambiguous between Тошкент вилояти and Тошкент
+                    шаҳри, and both are rows on this very list. It wraps to a
+                    second line instead, with the full string on `title`, which is
+                    §6's identifying-column rule applied to the board. These are
+                    official names: there is no abbreviation scheme. */}
+                <span className="block text-label text-ink" title={it.label}>
                   {it.label}
                 </span>
                 {it.offMap && offMapHint ? (
@@ -124,8 +133,20 @@ export function RankedList({
                     {offMapHint}
                   </span>
                 ) : null}
+                {/* The denominator sits under the label, not in a column of its
+                    own: «1 682 нафар · 3 127 ставка» needs ~195 px of mono and
+                    the whole 5/12 list column is ~390 px at `lg`, so as a column
+                    it starved the name. Here it is also visible below `md`, where
+                    a `md:block` used to drop it — and floor 21 wants the
+                    denominator at every width, not at some of them. */}
+                <span className="num block text-micro text-ink-2">
+                  {it.countText}
+                </span>
               </span>
-              <span className="hidden w-[7.5rem] shrink-0 sm:block lg:w-[9rem]">
+              {/* 112 px: comfortably over the 96 px floor below which the rule
+                  refuses to draw (00 §3), and no wider, because every pixel here
+                  is a pixel the region name does not get. */}
+              <span className="hidden w-28 shrink-0 sm:block">
                 {it.rule ? (
                   <ShtatRule
                     size="md"
@@ -133,6 +154,10 @@ export function RankedList({
                     band={it.rule.band}
                     benchmark={it.rule.benchmark}
                     valueText={it.valueText}
+                    // The row prints the share in the next column. Without this
+                    // the rule paints it too, and «53,8%» appears twice per row
+                    // about 40 px apart (00 §3, §13 item 24).
+                    valueBlock={false}
                   />
                 ) : (
                   <Bar
@@ -144,11 +169,10 @@ export function RankedList({
                   />
                 )}
               </span>
-              <span className="num w-[4.5rem] shrink-0 text-right text-label text-ink">
+              {/* 64 px holds «100,0%» in Plex Mono at the label step with room to
+                  spare; the old 72 px held nothing more. */}
+              <span className="num w-16 shrink-0 text-right text-label text-ink">
                 {it.valueText}
-              </span>
-              <span className="num hidden w-[7rem] shrink-0 text-right text-micro text-ink-2 md:block">
-                {it.countText}
               </span>
               <span aria-hidden="true" className="shrink-0 text-ink-2">
                 {it.href ? "›" : ""}

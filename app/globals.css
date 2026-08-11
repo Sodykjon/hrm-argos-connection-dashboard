@@ -161,6 +161,18 @@
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum" 1;
     letter-spacing: 0;
+    /* The thousands separator is U+00A0 and stays U+00A0: it is what CLDR gives
+       for uz-Cyrl-UZ and ru-RU, it is what lib/format.ts emits, a test pins the
+       codepoint, and it must survive a copy-paste into the minister's report.
+       But IBM Plex Mono is monospaced, so U+00A0 occupies a full 0.6em cell —
+       the exact width of a digit — and «12 123» reads as two numbers rather than
+       one at figure size. Corrected in presentation only: −0.3em leaves a 0.3em
+       gap, half a digit wide, which is a separator at 13px (3.9px) and still a
+       separator at 44px (13.2px). em, so the correction tracks the type step.
+       This also applies to the ordinary spaces inside a mixed .num string
+       («1 682 нафар · 3 127 ставка»), where the same 0.6em cell reads as an
+       over-wide word gap; 0.3em is a normal word space. */
+    word-spacing: -0.3em;
   }
 
   .sr-only {

@@ -14,7 +14,14 @@ import type { ReactElement } from "react";
 export type BenchmarkState = "met" | "below" | "neutral";
 
 export interface BenchmarkProps {
-  /** What it compares against: «мақсад 100%», «республика 74,0%», «14 дан 12-ўрин». */
+  /**
+   * What it compares against: «мақсад 100%», «республика 74,0%», «14 дан
+   * 12-ўрин». A **measured** percentage in here carries ONE decimal, exactly
+   * like the figure it sits under — a chip is not a coarser register, and the
+   * two rounds this rule was got wrong were both a chip printing «74%» beside
+   * the same quantity's «74,0%» (00 §5, §13 items 26–27). A stated *target*
+   * («мақсад 100%») is not a measurement and keeps its own form.
+   */
   label: string;
   /** The signed difference, already formatted with its unit word. Omit when none. */
   delta?: string;

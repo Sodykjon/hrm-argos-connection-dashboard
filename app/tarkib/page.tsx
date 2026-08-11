@@ -83,7 +83,7 @@ export default async function TarkibPage() {
       value: fmtStavka(declared),
       basis: S.tarkib.factBoshBasis(fmtPct(declared / n.vrach.shtat, 1)),
       benchmark: {
-        label: S.tarkib.factBoshBench(fmtStavka(n.bosh), fmtPct(vakShare(n), 0)),
+        label: S.tarkib.factBoshBench(fmtStavka(n.bosh), fmtPct(vakShare(n), 1)),
       },
     },
     {
@@ -96,7 +96,9 @@ export default async function TarkibPage() {
     },
     {
       label: S.tarkib.factRisk,
-      value: fmtPct(vrachRisk5Share(n), 0),
+      // A measured percentage: one decimal, here and in the chip below and in
+      // the table — precision belongs to the quantity (00 §5, §13 item 27).
+      value: fmtPct(vrachRisk5Share(n), 1),
       // «(баҳо)» is inside the basis string because `yaqin` is half the 50–59
       // band, not a count of birthdays.
       basis: S.tarkib.factRiskBasis(
@@ -104,7 +106,7 @@ export default async function TarkibPage() {
         fmtInt(n.vrach.yaqin),
         fmtInt(n.vrach.jismoniy),
       ),
-      benchmark: { label: S.tarkib.factRiskBench(fmtPct(risk5Share(n), 0)) },
+      benchmark: { label: S.tarkib.factRiskBench(fmtPct(risk5Share(n), 1)) },
     },
   ];
 
@@ -448,7 +450,9 @@ export default async function TarkibPage() {
                   fmtPct(allShare, 1),
                 )
           }
-          figure={fmtPct(vrachShare, 0)}
+          // The same grammar as the sentence above and the rule's valueText
+          // below: one quantity, one number (00 §5, §13 item 26).
+          figure={fmtPct(vrachShare, 1)}
           denominator={S.tarkib.ofStavka(fmtStavka(n.vrach.shtat))}
           rule={{
             shtat: n.vrach.shtat,
@@ -489,6 +493,9 @@ export default async function TarkibPage() {
             data={mapData}
             hrefBase="/tarkib/"
             metricLabel={S.tarkib.col.vrachTaminl}
+            // Digits 0 and it stays 0: a class break is a SCALE LABEL, not a
+            // measurement — it is the graduation a measurement is read
+            // against, and 60,0 % would be noise (00 §5, §13 item 27).
             breakLabels={breaksOf("vrachTaminot").map((b) => fmtPct(b, 0))}
             ariaLabel={S.tarkib.mapAria}
             describedById="tarkib-where"

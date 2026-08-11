@@ -82,6 +82,9 @@ export function TrendLine({
           // A chart axis cannot take pre-formatted ticks, so it calls the one
           // formatter the product has. This is lib/format doing the work, not
           // a component re-deriving a rounding rule (floor 30/34).
+          // Digits 0 because an axis tick is a SCALE LABEL, not a measurement:
+          // it is the graduation the line is read against, and it is one of the
+          // three places in the product where 0 is right (00 §5, §13 item 27).
           formatter: (v: number) => fmtPct(v, 0),
           fontFamily: FONT_MONO,
           color: INK_2,

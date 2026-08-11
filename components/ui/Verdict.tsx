@@ -18,7 +18,13 @@ export interface VerdictProps {
    * live values — never a hand-written claim (D5).
    */
   sentence: string;
-  /** The one governing figure, already formatted. Whole percent (00 §5). */
+  /**
+   * The one governing figure, already formatted. A measured percentage carries
+   * ONE decimal — the same as `sentence`, the rule's `valueText`, the benchmark
+   * chip and the tables below, because a figure that says «74%» over a sentence
+   * that says «74,0%» reads as two numbers for one quantity, and precision
+   * belongs to the quantity rather than to the slot (00 §5, §13 item 27).
+   */
   figure: string;
   /** Its denominator. There is no exception to this (floor 21). */
   denominator: string;

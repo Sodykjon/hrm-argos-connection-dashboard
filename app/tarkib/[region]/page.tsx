@@ -91,7 +91,7 @@ export default async function TarkibRegionPage({
       basis: S.tarkib.factBoshBasis(fmtPct(r.vrach.bosh / r.vrach.shtat, 1)),
       benchmark: {
         label: S.tarkib.benchInRepublic(
-          fmtPct(n.vrach.bosh / n.vrach.shtat, 0),
+          fmtPct(n.vrach.bosh / n.vrach.shtat, 1),
         ),
       },
     },
@@ -102,19 +102,20 @@ export default async function TarkibRegionPage({
       // otherwise the comparator is an unlike quantity.
       basis: S.tarkib.factHiddenBasisPct(fmtPct(hidden / r.vrach.shtat, 1)),
       benchmark: {
-        label: S.tarkib.benchInRepublic(fmtPct(natHiddenShare, 0)),
+        label: S.tarkib.benchInRepublic(fmtPct(natHiddenShare, 1)),
       },
     },
     {
       label: S.tarkib.factRisk,
-      value: fmtPct(vrachRisk5Share(r), 0),
+      // figure-md ⇒ one decimal, like its basis line (00 §5, §13 item 26).
+      value: fmtPct(vrachRisk5Share(r), 1),
       basis: S.tarkib.factRiskBasis(
         fmtInt(r.vrach.pens),
         fmtInt(r.vrach.yaqin),
         fmtInt(r.vrach.jismoniy),
       ),
       benchmark: {
-        label: S.tarkib.benchInRepublic(fmtPct(vrachRisk5Share(n), 0)),
+        label: S.tarkib.benchInRepublic(fmtPct(vrachRisk5Share(n), 1)),
       },
     },
   ];
@@ -420,7 +421,9 @@ export default async function TarkibRegionPage({
                 )
               : S.tarkib.regionFindingNone(label, fmtStavka(r.vrach.shtat))
           }
-          figure={r.vrach.shtat > 0 ? fmtPct(v, 0) : "—"}
+          // One decimal: the sentence above, the rule's valueText and the
+          // district table below all say the same thing (00 §5, §13 item 26).
+          figure={r.vrach.shtat > 0 ? fmtPct(v, 1) : "—"}
           denominator={S.tarkib.ofStavka(fmtStavka(r.vrach.shtat))}
           rule={{
             shtat: r.vrach.shtat,
@@ -444,7 +447,11 @@ export default async function TarkibRegionPage({
           benchmark={
             r.vrach.shtat > 0
               ? {
-                  label: S.tarkib.benchRepublic(fmtPct(nat, 0)),
+                  // One decimal, and the SAME one decimal as the rule's
+                  // benchmarkLabel eight lines above: both are `nat`, and a
+                  // measurement is printed identically wherever it appears
+                  // (00 §5, §13 item 27).
+                  label: S.tarkib.benchRepublic(fmtPct(nat, 1)),
                   // Within ±0,5 pp there is no movement to sign, and no arrow
                   // is drawn in either branch.
                   delta: isNearlyUnchanged(deltaPp)

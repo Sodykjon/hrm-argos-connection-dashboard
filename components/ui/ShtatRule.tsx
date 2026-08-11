@@ -55,6 +55,15 @@ export interface ShtatRuleProps {
    * `title` only.
    */
   valueText: string;
+  /**
+   * `md` only, default true. Pass `false` where the rule sits inside a container
+   * that prints the share itself — a `RankedList` row or a `DataTable` cell —
+   * so the same percentage is not painted twice 40 px apart. This is the `xl`
+   * principle applied one size down (00 §3, §13 item 24): the rule draws its own
+   * value block only when nothing else on the row does. `valueText` stays required
+   * either way — it feeds the `title` attribute and the sr-only sentence.
+   */
+  valueBlock?: boolean;
   /** «врачлар 75 252 нафар · қопланмаган 26 402 ставка» — xl and md only. */
   countsText?: string;
   /**
@@ -124,11 +133,17 @@ export function ShtatRule({
   benchmarkLabel,
   targetMet,
   valueText,
+  valueBlock = true,
   countsText,
   alt,
   className,
 }: ShtatRuleProps): ReactElement {
   const g = GEOM[size];
+  // The value block exists at `md` alone, and only when the container is not
+  // already printing the share (00 §3): at `xl` Verdict's <Figure> is the value
+  // block, at `sm` it is the adjacent numeric column, and inside a ranked row it
+  // is the row's own value column.
+  const paintsValue = size === "md" && valueBlock;
 
   if (process.env.NODE_ENV !== "production" && benchmark === 1) {
     // Floor 38. The marker and the 100 % rule would occupy the same x, so the
@@ -187,9 +202,10 @@ export function ShtatRule({
       // scanner drops a class token glued to `${`, and the utility then silently
       // never reaches the stylesheet.
       className={`@container/rule block ${className ?? ""}`}
-      // At xl the numeral is Verdict's <Figure>, at sm it is the next column;
-      // in both, the title is where the exact share stays reachable.
-      title={size === "md" ? undefined : valueText}
+      // Wherever the rule does not paint its own value — xl (Verdict's <Figure>),
+      // sm (the next column), md inside a row that prints it — the title is where
+      // the exact share stays reachable on the instrument itself.
+      title={paintsValue ? undefined : valueText}
     >
       <span
         className={
@@ -386,8 +402,10 @@ export function ShtatRule({
             would put two 44 px numerals of one quantity on one screen, breaching
             D2 and "exactly one figure-xl per route" (00 §13, consequential 1).
             At sm the value is the adjacent numeric column, not something inside
-            the cell. */}
-        {size === "md" && (
+            the cell. At md the same test applies one size down: `valueBlock`
+            is false wherever the row or the cell already prints the share, so it
+            is never printed twice a few pixels apart (00 §13 item 24). */}
+        {paintsValue && (
           <span className="num shrink-0 text-label">{valueText}</span>
         )}
       </span>
