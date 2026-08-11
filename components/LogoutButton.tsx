@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useS } from "@/lib/i18n/client";
 
+/** Rendered by SiteHeader only when SITE_PASSWORD is set. */
 export function LogoutButton() {
   const S = useS();
   const router = useRouter();
@@ -22,22 +23,13 @@ export function LogoutButton() {
 
   return (
     <button
+      type="button"
       onClick={logout}
       disabled={busy}
-      className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-3 py-1.5 text-[0.8rem] font-medium text-white/80 transition-colors hover:bg-white/15 hover:text-white disabled:opacity-50"
-      aria-label={S.login.logout}
+      aria-label={S.chrome.logout}
+      className="inline-flex h-8 items-center whitespace-nowrap rounded-chip border border-panel/30 px-3 text-label text-panel/78 transition-colors duration-[120ms] ease-out hover:bg-panel/10 hover:text-panel disabled:opacity-60"
     >
-      <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden>
-        <path
-          d="M12 3.5H6.5A1.5 1.5 0 0 0 5 5v10a1.5 1.5 0 0 0 1.5 1.5H12M9 10h8m0 0-3-3m3 3-3 3"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-      {/* Icon-only on phones; the aria-label above keeps it accessible. */}
-      <span className="hidden sm:inline">{S.login.logout}</span>
+      {S.chrome.logout}
     </button>
   );
 }

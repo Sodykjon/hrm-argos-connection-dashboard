@@ -5,37 +5,57 @@ import { usePathname } from "next/navigation";
 import { useS } from "@/lib/i18n/client";
 
 /**
- * The /admin entry, moved out of the nav's analytics group into the header's
- * utility row — it is an operator tool, not analytics. Client component only
- * for the active state; not gated behind SITE_PASSWORD (the nav pill it
- * replaces wasn't, and the page enforces its own password).
+ * The /admin entry, in the header's utility row and out of the nav — it is an
+ * operator tool, not analytics. Below 640px it moves to the footer, where the
+ * width exists, and renders as a plain text link (`variant="text"`).
+ *
+ * Text, not an icon: an upload glyph and a logout glyph are both guessable and
+ * neither is legible to this audience at laptop distance.
  */
-export function AdminLink() {
+export function AdminLink({
+  variant = "chip",
+  className,
+}: {
+  variant?: "chip" | "text";
+  className?: string;
+}) {
   const S = useS();
-  const active = usePathname().startsWith("/admin");
+  const path = usePathname();
+  const active = path === "/admin" || path.startsWith("/admin/");
+
+  if (variant === "text") {
+    return (
+      <Link
+        href="/admin"
+        aria-current={active ? "page" : undefined}
+        title={S.chrome.adminHint}
+        className={[
+          "inline-flex min-h-6 items-center text-micro text-panel/78 transition-colors duration-[120ms] ease-out hover:text-panel print:text-ink-2",
+          className ?? "",
+        ].join(" ")}
+      >
+        {S.chrome.admin} ›
+      </Link>
+    );
+  }
 
   return (
     <Link
       href="/admin"
       aria-current={active ? "page" : undefined}
-      title={S.nav.admin}
+      title={S.chrome.adminHint}
       className={[
-        "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[0.8rem] font-medium transition-colors",
+        "inline-flex h-8 items-center whitespace-nowrap rounded-chip border px-3 text-label transition-colors duration-[120ms] ease-out",
         active
-          ? "border-white bg-white text-band"
-          : "border-white/20 bg-white/5 text-white/80 hover:bg-white/15 hover:text-white",
+          ? "border-panel bg-panel text-navy"
+          : "border-panel/30 text-panel/78 hover:bg-panel/10 hover:text-panel",
+        className ?? "",
       ].join(" ")}
     >
-      <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden>
-        <path
-          d="M10 13V4m0 0 3.5 3.5M10 4 6.5 7.5M4 12.5V15a1.5 1.5 0 0 0 1.5 1.5h9A1.5 1.5 0 0 0 16 15v-2.5"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-      <span className="hidden lg:inline">{S.nav.admin}</span>
+      {/* Short label 640–767px, full label from 768px. Only one is in the
+          accessibility tree at a time — the other is display:none. */}
+      <span className="md:hidden">{S.chrome.adminShort}</span>
+      <span className="hidden md:inline">{S.chrome.admin}</span>
     </Link>
   );
 }

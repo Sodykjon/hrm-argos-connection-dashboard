@@ -4,59 +4,76 @@ import { getS } from "@/lib/i18n/server";
 import { Nav } from "./Nav";
 import { AdminLink } from "./AdminLink";
 import { LangSwitch } from "./LangSwitch";
-import { LiveStatus } from "./LiveStatus";
 import { LogoutButton } from "./LogoutButton";
 
 /**
- * Two rows: identity + utilities above, navigation below. The single-row
- * version packed the logo, the language switch, a clock, a seven-pill
- * two-group nav and logout into one wrapping cluster — on anything narrower
- * than a desktop it collapsed into a tall pile. Splitting gives the nav the
- * full 1240px line and turns the top row into a stable utility bar.
+ * Two rows: identity + utilities (56px), navigation (44px) — 100px of chrome
+ * at the reference laptop, which is what `scroll-margin-top: 7rem` is
+ * calibrated against.
+ *
+ * It carries no figure, no date and no status claim. The clock and the
+ * «Тизим фаол» dot that used to sit here asserted liveness the data cannot
+ * support; freshness is a route-level AsOf stamp, next to the numbers it
+ * qualifies.
  */
 export async function SiteHeader() {
   const S = await getS();
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-gradient-to-b from-band to-band-2 text-white shadow-band">
-      <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-2 sm:px-6">
-        <Link href="/" className="flex min-w-0 items-center gap-3">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white p-[3px] shadow-[0_2px_10px_rgba(0,0,0,0.25)]">
+    <header className="on-navy bg-navy print:border-b print:border-edge print:bg-transparent">
+      <div className="mx-auto flex h-14 max-w-page items-center justify-between gap-6 px-4 sm:px-6">
+        {/* One target for emblem + every word of the identity. */}
+        <Link
+          href="/"
+          aria-label={S.chrome.homeAria}
+          className="flex min-w-0 items-center gap-3"
+        >
+          {/* The disc is reserved at 32px, so a failed logo load shifts nothing. */}
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-panel p-[2px]">
             <Image
               src="/moh-logo.jpg"
-              alt={S.ministry}
-              width={44}
-              height={44}
+              alt=""
+              width={32}
+              height={32}
+              preload
               className="h-full w-full rounded-full object-contain"
-              priority
             />
           </span>
-          <span className="min-w-0 leading-tight">
-            <span className="block truncate text-[0.62rem] font-medium uppercase tracking-[0.12em] text-white/55">
-              {S.ministry}
+          <span className="flex min-w-0 items-baseline gap-2 truncate whitespace-nowrap">
+            <span className="text-label text-panel print:text-ink">
+              {S.chrome.brand}
             </span>
-            <span className="flex items-center gap-2">
-              <span className="truncate text-[1rem] font-bold tracking-tight">
-                {S.system}
-              </span>
-              <span className="hidden rounded-full border border-white/20 bg-white/5 px-2 py-0.5 font-mono text-[0.6rem] tracking-wide text-white/70 sm:inline">
-                {S.argosDomain}
-              </span>
+            <span className="hidden text-micro text-panel/78 print:text-ink-2 sm:inline lg:hidden">
+              · {S.chrome.ministryShort}
+            </span>
+            <span className="hidden text-micro text-panel/78 print:text-ink-2 lg:inline">
+              · {S.ministry}
+            </span>
+            <span className="hidden text-micro text-panel/78 print:text-ink-2 lg:inline">
+              ·{" "}
+              <span className="num">{S.argosDomain}</span>
             </span>
           </span>
         </Link>
-        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-          {/* Decorative clock — hidden below md, where it only costs width. */}
-          <span className="hidden md:block">
-            <LiveStatus />
-          </span>
+
+        <div className="flex items-center gap-2">
           <LangSwitch />
-          <AdminLink />
+          {/* Below 640px it moves to the footer, where the width exists. */}
+          <AdminLink className="hidden sm:inline-flex" />
           {process.env.SITE_PASSWORD ? <LogoutButton /> : null}
         </div>
       </div>
-      {/* The border spans the full viewport; the nav stays in the container. */}
-      <div className="border-t border-white/10">
-        <div className="mx-auto max-w-[1240px] px-4 py-1.5 sm:px-6">
+
+      {/* Print drops the nav (globals.css) and gets this line instead, so a
+          printed page still names the ministry, the system and the origin. */}
+      <p className="mx-auto hidden max-w-page px-4 pb-3 text-micro text-ink print:block sm:px-6">
+        {S.ministry} · {S.chrome.brand} ·{" "}
+        <span className="num">{S.argosDomain}</span>
+      </p>
+
+      {/* 44px at ≥1024px INCLUDING both hairlines — border-box is what makes
+          56 + 44 come to exactly the 100px `scroll-margin-top` assumes. */}
+      <div className="border-t border-b border-t-panel/10 border-b-panel/15 print:hidden lg:h-11">
+        <div className="mx-auto flex h-full max-w-page items-center px-4 sm:px-6">
           <Nav />
         </div>
       </div>
