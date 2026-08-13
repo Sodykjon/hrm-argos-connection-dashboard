@@ -107,7 +107,7 @@ export function TrendChart({ history }: { history: ManifestEntry[] }) {
                   text: `↑ ${S.trend.deltaPts(
                     deltaPts.toFixed(1).replace(".", ","),
                   )}`,
-                  fill: "#199e70",
+                  fill: "#178a55",
                   fontFamily: FONT_MONO,
                   fontSize: 20,
                   fontWeight: "bold",
@@ -136,7 +136,7 @@ export function TrendChart({ history }: { history: ManifestEntry[] }) {
         borderColor: CHART_INK.tooltipBorder,
         borderWidth: 1,
         extraCssText: "box-shadow: none;",
-        textStyle: { color: "#e8effa", fontFamily: FONT_SANS, fontSize: 12 },
+        textStyle: { color: "#16233a", fontFamily: FONT_SANS, fontSize: 12 },
         formatter: (params: unknown) => {
           const { dataIndex } = params as { dataIndex: number };
           const p = points[dataIndex];
@@ -213,11 +213,11 @@ export function TrendChart({ history }: { history: ManifestEntry[] }) {
             data: [
               {
                 yAxis: 100,
-                lineStyle: { color: "#c98500", type: "dashed", width: 1 },
+                lineStyle: { color: "#b26f00", type: "dashed", width: 1 },
                 label: {
                   formatter: S.goal.target100,
                   position: "insideEndTop",
-                  color: "#c98500",
+                  color: "#b26f00",
                   fontFamily: FONT_MONO,
                   fontSize: 10,
                 },
@@ -252,7 +252,7 @@ export function TrendChart({ history }: { history: ManifestEntry[] }) {
                 silent: true,
                 symbolSize: 7,
                 data: [knee],
-                itemStyle: { color: CHART_SERIES[0], borderColor: "#0b1220", borderWidth: 2 },
+                itemStyle: { color: CHART_SERIES[0], borderColor: "#ffffff", borderWidth: 2 },
                 label: {
                   show: true,
                   position: "bottom" as const,
@@ -270,14 +270,14 @@ export function TrendChart({ history }: { history: ManifestEntry[] }) {
           type: "scatter",
           symbolSize: 7,
           data: dotsData,
-          itemStyle: { color: CHART_SERIES[0], borderColor: "#0b1220", borderWidth: 2 },
+          itemStyle: { color: CHART_SERIES[0], borderColor: "#ffffff", borderWidth: 2 },
           label: {
             show: true,
             position: "top",
             fontFamily: FONT_MONO,
             fontSize: 11,
             fontWeight: "bold",
-            color: "#e8effa",
+            color: "#16233a",
             formatter: (p: unknown) => {
               const { dataIndex, value } = p as {
                 dataIndex: number;

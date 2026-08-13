@@ -8,8 +8,8 @@ import { useS } from "@/lib/i18n/client";
 // The programme goal is 100% — the arc turns ul (green) only when reached;
 // until then it stays in the brand blue.
 const GOAL = 1;
-const ARC_SOV = "#3987e5"; // = --color-sov
-const ARC_UL = "#199e70"; // = --color-ul
+const ARC_SOV = "#2a78d6"; // = --color-sov
+const ARC_UL = "#178a55"; // = --color-ul
 
 /** Flat ring gauge: line-soft track, sov value arc (ul at goal), .tnum-style
  *  center value. No glow, no shadows. */
@@ -39,7 +39,7 @@ export function ReadinessRing({
               fontFamily: FONT_MONO,
               fontSize: Math.max(13, Math.round(size * 0.18)),
               fontWeight: 600,
-              color: "#e8effa",
+              color: "#16233a",
             },
           },
         }

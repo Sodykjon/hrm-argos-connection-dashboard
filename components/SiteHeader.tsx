@@ -33,14 +33,15 @@ export async function SiteHeader() {
           priority
         />
       </span>
+      {/* White-alpha inks: the identity block always sits on navy chrome. */}
       <span className="min-w-0 leading-tight">
-        <span className="block truncate text-[0.55rem] font-medium uppercase tracking-[0.1em] text-ink-faint">
+        <span className="block truncate text-[0.55rem] font-medium uppercase tracking-[0.1em] text-white/50">
           {S.ministry}
         </span>
-        <span className="block truncate text-[0.82rem] font-bold tracking-tight text-ink">
+        <span className="block truncate text-[0.82rem] font-bold tracking-tight text-white">
           {S.system}
         </span>
-        <span className="block truncate font-mono text-[0.58rem] tracking-wide text-ink-faint">
+        <span className="block truncate font-mono text-[0.58rem] tracking-wide text-white/50">
           {S.argosDomain}
         </span>
       </span>
@@ -51,11 +52,11 @@ export async function SiteHeader() {
     <>
       {/* Desktop: fixed left sidebar */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-[232px] flex-col border-r border-line-soft bg-chrome lg:flex">
-        <div className="border-b border-line-soft px-4 py-3.5">{identity}</div>
+        <div className="border-b border-white/10 px-4 py-3.5">{identity}</div>
         <div className="scroll-quiet flex-1 overflow-y-auto px-2 py-4">
           <Nav variant="sidebar" />
         </div>
-        <div className="space-y-2.5 border-t border-line-soft px-3 py-3">
+        <div className="space-y-2.5 border-t border-white/10 px-3 py-3">
           <LiveStatus />
           <div className="flex flex-wrap items-center gap-2">
             <LangSwitch />
@@ -75,7 +76,7 @@ export async function SiteHeader() {
             {canLogout ? <LogoutButton /> : null}
           </div>
         </div>
-        <div className="border-t border-line-soft px-4 py-1.5">
+        <div className="border-t border-white/10 px-4 py-1.5">
           <Nav />
         </div>
       </header>

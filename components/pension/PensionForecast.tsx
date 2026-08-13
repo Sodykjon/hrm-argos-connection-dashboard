@@ -48,7 +48,7 @@ export function PensionForecast({ stat }: { stat: KadrlarStat }) {
       distance: 8,
       fontFamily: FONT_MONO,
       fontSize: 12,
-      color: "#e8effa",
+      color: "#16233a",
       formatter: (p: unknown) => {
         const v = (p as { value: number | null }).value;
         return v === null || v === undefined ? "" : fmtPct(v / 100, 1);
@@ -68,7 +68,7 @@ export function PensionForecast({ stat }: { stat: KadrlarStat }) {
         backgroundColor: CHART_INK.tooltipBg,
         borderColor: CHART_INK.tooltipBorder,
         borderWidth: 1,
-        textStyle: { color: "#e8effa", fontFamily: FONT_SANS, fontSize: 12 },
+        textStyle: { color: "#16233a", fontFamily: FONT_SANS, fontSize: 12 },
         extraCssText: "box-shadow:none;",
         formatter: (params: unknown) => {
           const arr = params as Array<{ dataIndex: number }>;
@@ -115,7 +115,7 @@ export function PensionForecast({ stat }: { stat: KadrlarStat }) {
           type: "line",
           z: 2,
           lineStyle: { color: HUE, width: 2, type: "dashed" as const },
-          itemStyle: { color: "#111d31", borderColor: HUE, borderWidth: 2 },
+          itemStyle: { color: "#ffffff", borderColor: HUE, borderWidth: 2 },
           symbol: "circle",
           symbolSize: 7,
           label: pointLabel,

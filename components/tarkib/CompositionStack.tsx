@@ -10,11 +10,11 @@ const SEGMENTS: Array<{
   labelKey: "vrach" | "orta" | "kichik" | "boshqa" | "rest";
   color: string;
 }> = [
-  { keys: ["vrach"], labelKey: "vrach", color: "#3987e5" }, // CHART_SERIES[0]
-  { keys: ["orta"], labelKey: "orta", color: "#d95926" }, // CHART_SERIES[1]
-  { keys: ["kichik"], labelKey: "kichik", color: "#199e70" }, // CHART_SERIES[2]
-  { keys: ["boshqa"], labelKey: "boshqa", color: "#c98500" }, // CHART_SERIES[3]
-  { keys: ["notibbiy", "provfarm"], labelKey: "rest", color: "#d55181" }, // CHART_SERIES[4]
+  { keys: ["vrach"], labelKey: "vrach", color: "#2a78d6" }, // CHART_SERIES[0]
+  { keys: ["orta"], labelKey: "orta", color: "#eb6834" }, // CHART_SERIES[1]
+  { keys: ["kichik"], labelKey: "kichik", color: "#1baf7a" }, // CHART_SERIES[2]
+  { keys: ["boshqa"], labelKey: "boshqa", color: "#eda100" }, // CHART_SERIES[3]
+  { keys: ["notibbiy", "provfarm"], labelKey: "rest", color: "#e87ba4" }, // CHART_SERIES[4]
 ];
 
 export async function CompositionStack({ region }: { region: TarkibRegion }) {

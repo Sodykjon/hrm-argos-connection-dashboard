@@ -33,7 +33,7 @@ export function PensionAgeChart({ stat }: { stat: KadrlarStat }) {
         backgroundColor: CHART_INK.tooltipBg,
         borderColor: CHART_INK.tooltipBorder,
         borderWidth: 1,
-        textStyle: { color: "#e8effa", fontFamily: FONT_SANS, fontSize: 12 },
+        textStyle: { color: "#16233a", fontFamily: FONT_SANS, fontSize: 12 },
         extraCssText: "box-shadow:none;",
         formatter: (params: unknown) => {
           const arr = params as Array<{ dataIndex: number }>;

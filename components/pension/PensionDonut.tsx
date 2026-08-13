@@ -9,9 +9,9 @@ import { useS } from "@/lib/i18n/client";
 // Status colors, not CHART_SERIES: the split encodes state (already at pension
 // age / reaching it this year / the rest of the workforce), and every segment
 // ships with a text label + value, so color never stands alone.
-const WORKING = "#e66767"; // un — already at pension age
-const REACHING = "#c98500"; // warn — reaches it this year
-const REST = "#7488a6"; // och — the rest of the workforce
+const WORKING = "#d64550"; // un — already at pension age
+const REACHING = "#b26f00"; // warn — reaches it this year
+const REST = "#64748b"; // och — the rest of the workforce
 
 /**
  * The hero's composition ring: pension-age and reaching-this-year as slices of
@@ -36,7 +36,7 @@ export function PensionDonut({
     name,
     value,
     // 2px paper-colored gaps between segments — hairlines, not glow.
-    itemStyle: { color, borderColor: "#0b1220", borderWidth: 2 },
+    itemStyle: { color, borderColor: "#ffffff", borderWidth: 2 },
   });
 
   const option: EChartsOption = {

@@ -52,7 +52,11 @@ export function Nav({ variant = "bar" }: { variant?: "bar" | "sidebar" }) {
       <nav className="flex flex-col gap-5">
         {groups.map((g) => (
           <div key={g.label}>
-            <div className="eyebrow mb-1.5 px-3">{g.label}</div>
+            {/* Fixed white-alpha inks: the sidebar sits on navy chrome, where
+                the light-theme ink tokens would vanish. */}
+            <div className="mb-1.5 px-3 font-mono text-[0.64rem] uppercase tracking-[0.16em] text-white/40">
+              {g.label}
+            </div>
             <div className="flex flex-col gap-0.5">
               {g.links.map((l) => {
                 const active = isActive(l);
@@ -64,13 +68,13 @@ export function Nav({ variant = "bar" }: { variant?: "bar" | "sidebar" }) {
                     className={[
                       "flex items-center gap-2 rounded-r-lg border-l-2 py-2 pl-3 pr-2 text-[0.82rem] font-medium transition-colors",
                       active
-                        ? "border-sov bg-surface text-ink"
-                        : "border-transparent text-ink-soft hover:bg-surface/60 hover:text-ink",
+                        ? "border-[#5ca0ee] bg-white/10 text-white"
+                        : "border-transparent text-white/65 hover:bg-white/5 hover:text-white",
                     ].join(" ")}
                   >
                     {l.highlight && (
                       <span
-                        className="h-1.5 w-1.5 shrink-0 rounded-full bg-goal"
+                        className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#f7c14b]"
                         aria-hidden
                       />
                     )}
@@ -89,9 +93,10 @@ export function Nav({ variant = "bar" }: { variant?: "bar" | "sidebar" }) {
     <nav className="scroll-quiet -mx-1 flex items-center gap-2 overflow-x-auto px-1">
       {groups.map((g, gi) => (
         <div key={g.label} className="flex items-center gap-2">
-          {gi > 0 && <span className="h-5 w-px shrink-0 bg-line" aria-hidden />}
+          {gi > 0 && <span className="h-5 w-px shrink-0 bg-white/15" aria-hidden />}
           <div className="flex items-center gap-2">
-            <span className="shrink-0 whitespace-nowrap text-[0.55rem] font-semibold uppercase tracking-[0.14em] text-ink-faint">
+            {/* White-alpha inks: the mobile bar sits on navy chrome. */}
+            <span className="shrink-0 whitespace-nowrap text-[0.55rem] font-semibold uppercase tracking-[0.14em] text-white/40">
               {g.label}
             </span>
             <div className="flex items-center gap-1">
@@ -99,11 +104,11 @@ export function Nav({ variant = "bar" }: { variant?: "bar" | "sidebar" }) {
                 const active = isActive(l);
                 const cls = l.highlight
                   ? active
-                    ? "border border-goal bg-goal-soft font-semibold text-goal"
-                    : "border border-goal/40 text-goal hover:bg-goal-soft"
+                    ? "border border-[#f7c14b] bg-[#f7c14b]/15 font-semibold text-[#f7c14b]"
+                    : "border border-[#f7c14b]/40 text-[#f7c14b] hover:bg-[#f7c14b]/10"
                   : active
-                    ? "border border-line bg-surface text-ink"
-                    : "border border-transparent text-ink-soft hover:bg-surface/60 hover:text-ink";
+                    ? "border border-white/20 bg-white text-chrome"
+                    : "border border-transparent text-white/65 hover:bg-white/10 hover:text-white";
                 return (
                   <Link
                     key={l.href}
@@ -116,7 +121,7 @@ export function Nav({ variant = "bar" }: { variant?: "bar" | "sidebar" }) {
                   >
                     {l.highlight && (
                       <span
-                        className="h-1.5 w-1.5 rounded-full bg-goal"
+                        className="h-1.5 w-1.5 rounded-full bg-[#f7c14b]"
                         aria-hidden
                       />
                     )}

@@ -24,7 +24,7 @@ export function CompletionDistribution({ data }: { data: DistBand[] }) {
         borderColor: CHART_INK.tooltipBorder,
         borderWidth: 1,
         extraCssText: "box-shadow: none;",
-        textStyle: { color: "#e8effa", fontFamily: FONT_SANS, fontSize: 12 },
+        textStyle: { color: "#16233a", fontFamily: FONT_SANS, fontSize: 12 },
         formatter: (params: unknown) => {
           const arr = params as Array<{ dataIndex: number }>;
           const d = data[arr[0].dataIndex];
@@ -52,7 +52,7 @@ export function CompletionDistribution({ data }: { data: DistBand[] }) {
             // Thin sov bars; the zero bucket wears un — its «0%» axis label is
             // the text that accompanies the status color.
             itemStyle: {
-              color: d.frac === 0 ? "#e66767" : CHART_SERIES[0],
+              color: d.frac === 0 ? "#d64550" : CHART_SERIES[0],
               borderRadius: [3, 3, 0, 0],
             },
           })),

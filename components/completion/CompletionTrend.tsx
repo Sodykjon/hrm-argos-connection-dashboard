@@ -69,7 +69,7 @@ export function CompletionTrend({
         borderColor: CHART_INK.tooltipBorder,
         borderWidth: 1,
         extraCssText: "box-shadow: none;",
-        textStyle: { color: "#e8effa", fontFamily: FONT_SANS, fontSize: 12 },
+        textStyle: { color: "#16233a", fontFamily: FONT_SANS, fontSize: 12 },
         formatter: (params: unknown) => {
           const arr = params as Array<{ dataIndex: number }>;
           const p = points[arr[0].dataIndex];
@@ -106,12 +106,12 @@ export function CompletionTrend({
           symbolSize: 7,
           data: points.map((p) => (p.avg == null ? null : toPct(p.avg))),
           lineStyle: { color: CHART_SERIES[0], width: 2 },
-          itemStyle: { color: CHART_SERIES[0], borderColor: "#0b1220", borderWidth: 2 },
+          itemStyle: { color: CHART_SERIES[0], borderColor: "#ffffff", borderWidth: 2 },
           // Direct value label at the end of the line — ink, not series color.
           label: {
             show: true,
             position: "right",
-            color: "#e8effa",
+            color: "#16233a",
             fontFamily: FONT_MONO,
             fontSize: 11,
             fontWeight: "bold",
@@ -123,11 +123,11 @@ export function CompletionTrend({
           markLine: {
             silent: true,
             symbol: "none",
-            lineStyle: { color: "#c98500", type: "dashed", width: 1 },
+            lineStyle: { color: "#b26f00", type: "dashed", width: 1 },
             label: {
               formatter: S.goal.target100,
               position: "insideEndTop",
-              color: "#c98500",
+              color: "#b26f00",
               fontFamily: FONT_MONO,
               fontSize: 10,
             },

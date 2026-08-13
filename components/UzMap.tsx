@@ -135,7 +135,7 @@ export function UzMap({ regions, activeRegion, onHover, onSelect }: UzMapProps) 
           borderWidth: 1,
           padding: [10, 12],
           extraCssText: "box-shadow: none;",
-          textStyle: { color: "#e8effa", fontFamily: FONT_SANS, fontSize: 12 },
+          textStyle: { color: "#16233a", fontFamily: FONT_SANS, fontSize: 12 },
           formatter: tooltipFormatter,
         },
         visualMap: {
@@ -170,20 +170,20 @@ export function UzMap({ regions, activeRegion, onHover, onSelect }: UzMapProps) 
             layoutCenter: MAP_LAYOUT.center,
             layoutSize: MAP_LAYOUT.size,
             itemStyle: {
-              borderColor: "#23395a",
+              borderColor: "#ffffff",
               borderWidth: 1,
               areaColor: CHART_SEQ[0],
             },
             emphasis: {
               label: {
                 show: true,
-                color: "#e8effa",
+                color: "#16233a",
                 fontFamily: FONT_SANS,
                 fontWeight: 600,
                 fontSize: 11,
               },
               itemStyle: {
-                borderColor: "#9ec5f4",
+                borderColor: "#16233a",
                 borderWidth: 1.5,
               },
             },
@@ -198,7 +198,7 @@ export function UzMap({ regions, activeRegion, onHover, onSelect }: UzMapProps) 
             symbolSize: 16,
             data: enclaveData,
             itemStyle: {
-              borderColor: "#0b1220",
+              borderColor: "#ffffff",
               borderWidth: 2,
             },
             // label hidden by default — shown only on hover (emphasis)
@@ -210,7 +210,7 @@ export function UzMap({ regions, activeRegion, onHover, onSelect }: UzMapProps) 
                 position: "right",
                 distance: 6,
                 formatter: (p: { name: string }) => regionLabelShort(p.name, lang),
-                color: "#e8effa",
+                color: "#16233a",
                 fontFamily: FONT_SANS,
                 fontWeight: 600,
                 fontSize: 10.5,

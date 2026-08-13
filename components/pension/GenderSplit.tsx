@@ -4,8 +4,8 @@ import { getS } from "@/lib/i18n/server";
 
 // CHART_SERIES[0] and [1], hardcoded rather than imported: lib/echarts pulls
 // echarts/core into the module graph, and this is a server component.
-const WOMEN = "#3987e5"; // series 1
-const MEN = "#d95926"; // series 2
+const WOMEN = "#2a78d6"; // series 1
+const MEN = "#eb6834"; // series 2
 
 /**
  * Overall gender composition, NOT per age band — checked 07.08.2026 against

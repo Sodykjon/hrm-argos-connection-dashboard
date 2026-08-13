@@ -135,7 +135,7 @@ export function VakansiyaMap({
           borderWidth: 1,
           padding: [10, 12],
           extraCssText: "box-shadow:none;",
-          textStyle: { color: "#e8effa", fontFamily: FONT_SANS, fontSize: 12 },
+          textStyle: { color: "#16233a", fontFamily: FONT_SANS, fontSize: 12 },
           formatter: tooltipFormatter,
         },
         visualMap: {
@@ -175,20 +175,20 @@ export function VakansiyaMap({
             layoutCenter: MAP_LAYOUT.center,
             layoutSize: MAP_LAYOUT.size,
             itemStyle: {
-              borderColor: "#23395a",
+              borderColor: "#ffffff",
               borderWidth: 1,
-              areaColor: "#16253d",
+              areaColor: "#e8edf4",
             },
             emphasis: {
               label: {
                 show: true,
-                color: "#e8effa",
+                color: "#16233a",
                 fontFamily: FONT_SANS,
                 fontWeight: 600,
                 fontSize: 11,
               },
               itemStyle: {
-                borderColor: "#6fb0f5",
+                borderColor: "#16233a",
                 borderWidth: 1.5,
               },
             },
@@ -203,7 +203,7 @@ export function VakansiyaMap({
             symbolSize: 16,
             data: enclaveData,
             itemStyle: {
-              borderColor: "#e8effa",
+              borderColor: "#16233a",
               borderWidth: 1.5,
             },
             label: { show: false },
@@ -214,7 +214,7 @@ export function VakansiyaMap({
                 position: "right",
                 distance: 6,
                 formatter: (p: { name: string }) => regionLabelShort(p.name, lang),
-                color: "#e8effa",
+                color: "#16233a",
                 fontFamily: FONT_SANS,
                 fontWeight: 600,
                 fontSize: 10.5,

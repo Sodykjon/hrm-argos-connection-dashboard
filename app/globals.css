@@ -1,49 +1,49 @@
 @import "tailwindcss";
 
 /* ============================================================================
-   HRM ARGOS — «Терминал»
-   Dark analytics workstation: flat bordered panels on deep slate, navy chrome,
-   validated chart palette, quiet motion. No glow, no glass, no theater.
+   HRM ARGOS — «Терминал» (light)
+   Analyst workstation on white: navy chrome sidebar, flat bordered white
+   panels on a cool paper background, validated chart palette, quiet motion.
    ========================================================================== */
 @theme {
   /* text */
-  --color-ink: #e8effa;
-  --color-ink-soft: #9fb2ce;
-  --color-ink-faint: #66799a;
+  --color-ink: #16233a;
+  --color-ink-soft: #4e6076;
+  --color-ink-faint: #7d8ca3;
 
   /* surfaces */
-  --color-paper: #0b1220;
-  --color-surface: #111d31;
-  --color-surface-2: #16253d;
-  --color-chrome: #0a1626;
-  --color-line: #23395a;
-  --color-line-soft: #1a2b45;
+  --color-paper: #f2f5f9;
+  --color-surface: #ffffff;
+  --color-surface-2: #eef2f8;
+  --color-chrome: #0e2140;
+  --color-line: #cfd9e6;
+  --color-line-soft: #e3eaf3;
 
   /* brand — chart-blue IS the brand blue (one blue, everywhere) */
-  --color-sov: #3987e5;
-  --color-sov-deep: #2a78d6;
-  --color-sov-bright: #6fb0f5;
-  --color-sov-soft: #12335099;
-  /* legacy aliases kept so unmigrated call-sites stay dark-navy, not broken */
-  --color-band: #0a1626;
-  --color-band-2: #111d31;
+  --color-sov: #2a78d6;
+  --color-sov-deep: #1c5cab;
+  --color-sov-bright: #1c5cab;
+  --color-sov-soft: #e3effc;
+  /* legacy aliases kept so unmigrated call-sites stay navy, not broken */
+  --color-band: #0e2140;
+  --color-band-2: #16304f;
 
   /* status signals — validated trio; always paired with a label */
-  --color-ul: #199e70;
-  --color-ul-soft: #0e2e22;
-  --color-un: #e66767;
-  --color-un-soft: #3a1b1e;
-  --color-och: #7488a6;
-  --color-och-soft: #1b2942;
-  --color-warn: #c98500;
+  --color-ul: #178a55;
+  --color-ul-soft: #e0f4ea;
+  --color-un: #d64550;
+  --color-un-soft: #fbe7e9;
+  --color-och: #64748b;
+  --color-och-soft: #e8edf3;
+  --color-warn: #b26f00;
 
   /* goal — single yellow shared with warn family */
-  --color-goal: #c98500;
-  --color-goal-soft: #33280f;
+  --color-goal: #b26f00;
+  --color-goal-soft: #fdf3df;
 
   /* elevation: borders do the work; shadows are a whisper */
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-lift: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --shadow-card: 0 1px 2px rgba(16, 42, 67, 0.06);
+  --shadow-lift: 0 4px 16px rgba(16, 42, 67, 0.1);
 }
 
 @theme inline {
@@ -52,7 +52,7 @@
 }
 
 @layer base {
-  :root { color-scheme: dark; }
+  :root { color-scheme: light; }
   html { -webkit-text-size-adjust: 100%; }
   body {
     color: var(--color-ink);
@@ -64,15 +64,15 @@
     min-height: 100dvh;
   }
   h1, h2, h3 { letter-spacing: -0.02em; }
-  ::selection { background: color-mix(in srgb, var(--color-sov) 30%, transparent); }
+  ::selection { background: color-mix(in srgb, var(--color-sov) 22%, transparent); }
   :focus-visible { outline: 2px solid var(--color-sov); outline-offset: 2px; border-radius: 4px; }
   a, button { -webkit-tap-highlight-color: transparent; }
   input::placeholder, textarea::placeholder { color: var(--color-ink-faint); }
   select option { background: var(--color-surface); color: var(--color-ink); }
-  .scroll-quiet { scrollbar-width: thin; scrollbar-color: #2a4265 transparent; }
+  .scroll-quiet { scrollbar-width: thin; scrollbar-color: #c3cedd transparent; }
   .scroll-quiet::-webkit-scrollbar { width: 8px; height: 8px; }
-  .scroll-quiet::-webkit-scrollbar-thumb { background: #26405f; border-radius: 8px; }
-  .scroll-quiet::-webkit-scrollbar-thumb:hover { background: #33547a; }
+  .scroll-quiet::-webkit-scrollbar-thumb { background: #c3cedd; border-radius: 8px; }
+  .scroll-quiet::-webkit-scrollbar-thumb:hover { background: #a9b8cc; }
 }
 
 @layer components {
@@ -83,9 +83,9 @@
     border-radius: 10px;
     box-shadow: var(--shadow-card);
   }
-  .card-link { transition: border-color 0.15s ease, background-color 0.15s ease; }
+  .card-link { transition: border-color 0.15s ease, box-shadow 0.15s ease; }
   .card-link:hover {
-    background: var(--color-surface-2);
+    box-shadow: var(--shadow-lift);
     border-color: var(--color-line);
   }
   .eyebrow {
@@ -127,7 +127,7 @@
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 .rise { animation: rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 @keyframes livePulse {
-  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-ul) 55%, transparent); }
+  0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-ul) 45%, transparent); }
   70%  { box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-ul) 0%, transparent); }
   100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-ul) 0%, transparent); }
 }
