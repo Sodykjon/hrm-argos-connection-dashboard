@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import type { KadrlarStat } from "@/lib/types";
-import { pensionMetrics, riskRamp, riskT, riskColor } from "@/lib/pension-metrics";
+import { pensionMetrics, riskRamp, riskT } from "@/lib/pension-metrics";
+import { seqColor } from "./PensionMap";
 import { fmtInt, fmtPct, toPct } from "@/lib/format";
 import { isGeographicRegion, regionLabel } from "@/lib/regions";
 import { useS, useLang } from "@/lib/i18n/client";
@@ -87,7 +88,7 @@ export function PensionTable({
 
   return (
     <div className="card overflow-hidden">
-      <div className="flex flex-col gap-3 border-b border-line p-3 sm:flex-row sm:items-center sm:p-4">
+      <div className="flex flex-col gap-3 border-b border-line-soft p-3 sm:flex-row sm:items-center sm:p-4">
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
@@ -114,22 +115,22 @@ export function PensionTable({
       <div className="scroll-quiet max-h-[70vh] overflow-auto">
         <table className="w-full border-collapse text-left text-[0.82rem]">
           <thead className="sticky top-0 z-10 bg-surface">
-            <tr className="border-y border-line text-[0.7rem] uppercase tracking-wide text-ink-faint">
-              <th className="w-10 px-3 py-2.5 font-medium">{S.pension.col.n}</th>
-              <th className="px-3 py-2.5 font-medium">{S.pension.col.region}</th>
-              <th className="tnum hidden px-3 py-2.5 text-right font-medium sm:table-cell">
+            <tr className="border-y border-line">
+              <th className="eyebrow w-10 px-3 py-2 font-medium">{S.pension.col.n}</th>
+              <th className="eyebrow px-3 py-2 font-medium">{S.pension.col.region}</th>
+              <th className="eyebrow hidden px-3 py-2 text-right font-medium sm:table-cell">
                 {S.pension.col.total}
               </th>
-              <th className="tnum hidden px-3 py-2.5 text-right font-medium md:table-cell">
+              <th className="eyebrow hidden px-3 py-2 text-right font-medium md:table-cell">
                 {S.pension.col.women}
               </th>
-              <th className="tnum px-3 py-2.5 text-right font-medium">
+              <th className="eyebrow px-3 py-2 text-right font-medium">
                 {S.pension.col.working}
               </th>
-              <th className="tnum hidden px-3 py-2.5 text-right font-medium sm:table-cell">
+              <th className="eyebrow hidden px-3 py-2 text-right font-medium sm:table-cell">
                 {S.pension.col.reaching}
               </th>
-              <th className="px-3 py-2.5 font-medium">
+              <th className="eyebrow px-3 py-2 text-right font-medium">
                 <button
                   onClick={() => setDesc((v) => !v)}
                   className="inline-flex items-center gap-1 hover:text-ink"
@@ -185,41 +186,36 @@ function Row({
   rank: number;
   ramp: { min: number; max: number };
 }) {
-  const color = riskColor(riskT(share, ramp));
+  // Bar fill matches the map's sequential ramp; the percent itself wears ink.
+  const color = seqColor(riskT(share, ramp));
   // Clamped: the ramp spans the geographic rows only, so a non-geographic row
   // above that spread would compute past 100 % and clip without saying so.
   const width = ramp.max > 0 ? Math.min(100, (share / ramp.max) * 100) : 0;
 
   return (
-    <tr className="border-b border-line-soft align-top hover:bg-paper">
-      <td className="tnum px-3 py-2.5 text-ink-faint">{rank}</td>
-      <td className="px-3 py-2.5">
+    <tr className="border-b border-line-soft align-top transition-colors hover:bg-surface-2">
+      <td className="tnum px-3 py-2 text-ink-faint">{rank}</td>
+      <td className="px-3 py-2">
         <div className="max-w-[38ch] font-medium leading-snug">{name}</div>
       </td>
-      <td className="tnum hidden px-3 py-2.5 text-right text-ink-soft sm:table-cell">
+      <td className="tnum hidden px-3 py-2 text-right text-ink-soft sm:table-cell">
         {fmtInt(stat.total)}
       </td>
-      <td className="tnum hidden px-3 py-2.5 text-right text-ink-soft md:table-cell">
+      <td className="tnum hidden px-3 py-2 text-right text-ink-soft md:table-cell">
         {fmtInt(stat.totalWomen)}
       </td>
-      <td className="tnum px-3 py-2.5 text-right font-medium">
+      <td className="tnum px-3 py-2 text-right font-medium">
         {fmtInt(stat.pensionWorking)}
       </td>
-      <td className="tnum hidden px-3 py-2.5 text-right text-ink-soft sm:table-cell">
+      <td className="tnum hidden px-3 py-2 text-right text-ink-soft sm:table-cell">
         {fmtInt(stat.reaching)}
       </td>
-      <td className="px-3 py-2.5">
-        <div className="flex items-center gap-2">
-          <span className="h-1.5 w-16 overflow-hidden rounded-full bg-line-soft">
-            <span
-              className="block h-full rounded-full"
-              style={{ width: `${width}%`, background: color }}
-            />
+      <td className="px-3 py-2">
+        <div className="flex items-center justify-end gap-2">
+          <span className="cellbar w-16">
+            <i style={{ width: `${width}%`, background: color }} />
           </span>
-          <span
-            className="tnum shrink-0 text-[0.82rem] font-semibold"
-            style={{ color }}
-          >
+          <span className="tnum shrink-0 text-[0.82rem] font-semibold text-ink">
             {fmtPct(share, 1)}
           </span>
         </div>

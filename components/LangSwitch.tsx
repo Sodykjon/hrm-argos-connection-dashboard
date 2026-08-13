@@ -18,7 +18,7 @@ export function LangSwitch() {
 
   return (
     <div
-      className="inline-flex items-center rounded-full border border-white/20 bg-white/5 p-0.5"
+      className="inline-flex items-center rounded-lg border border-line-soft bg-surface p-0.5"
       role="group"
       aria-label="Til / Язык"
     >
@@ -38,10 +38,10 @@ export function LangSwitch() {
               })
             }
             className={[
-              "rounded-full px-2.5 py-1 text-[0.72rem] font-semibold transition-colors",
+              "rounded-md px-2.5 py-1 text-[0.72rem] font-semibold transition-colors",
               active
-                ? "bg-white text-band"
-                : "text-white/70 hover:bg-white/10 hover:text-white",
+                ? "bg-surface-2 text-ink"
+                : "text-ink-faint hover:text-ink",
             ].join(" ")}
           >
             {o.label}

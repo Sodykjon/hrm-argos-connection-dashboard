@@ -5,11 +5,14 @@ import { Chart } from "../Chart";
 import type { KadrlarStat } from "@/lib/types";
 import { ageBands, type AgeBandKey } from "@/lib/pension-metrics";
 import { fmtInt, fmtPct } from "@/lib/format";
-import { FONT_MONO, FONT_SANS, type EChartsOption } from "@/lib/echarts";
+import {
+  CHART_SERIES,
+  CHART_INK,
+  FONT_MONO,
+  FONT_SANS,
+  type EChartsOption,
+} from "@/lib/echarts";
 import { useS } from "@/lib/i18n/client";
-
-// Single series: the constructor supplies no gender split for age bands.
-const BAR = "#3fb6ff";
 
 export function PensionAgeChart({ stat }: { stat: KadrlarStat }) {
   const S = useS();
@@ -21,14 +24,17 @@ export function PensionAgeChart({ stat }: { stat: KadrlarStat }) {
     const totalAll = bands.reduce((a, b) => a + b.total, 0);
 
     return {
-      grid: { left: 92, right: 24, top: 34, bottom: 24 },
+      // Extra right padding so the direct value labels never clip.
+      grid: { left: 92, right: 64, top: 10, bottom: 24 },
       legend: { show: false },
       tooltip: {
         trigger: "axis",
         axisPointer: { type: "shadow" },
-        backgroundColor: "#0b3663",
-        borderWidth: 0,
-        textStyle: { color: "#fff", fontFamily: FONT_SANS, fontSize: 12 },
+        backgroundColor: CHART_INK.tooltipBg,
+        borderColor: CHART_INK.tooltipBorder,
+        borderWidth: 1,
+        textStyle: { color: "#e8effa", fontFamily: FONT_SANS, fontSize: 12 },
+        extraCssText: "box-shadow:none;",
         formatter: (params: unknown) => {
           const arr = params as Array<{ dataIndex: number }>;
           const b = bands[arr[0].dataIndex];
@@ -40,9 +46,9 @@ export function PensionAgeChart({ stat }: { stat: KadrlarStat }) {
       },
       xAxis: {
         type: "value",
-        splitLine: { lineStyle: { color: "#172a45" } },
+        splitLine: { lineStyle: { color: CHART_INK.grid, width: 1, type: "solid" as const } },
         axisLabel: {
-          color: "#8ba0bd",
+          color: CHART_INK.text,
           fontFamily: FONT_MONO,
           fontSize: 11,
           // Head-counts run to six digits; thousands keep the axis readable.
@@ -53,15 +59,27 @@ export function PensionAgeChart({ stat }: { stat: KadrlarStat }) {
         type: "category",
         data: labels,
         inverse: true, // youngest at the top, reading downward into old age
-        axisLine: { lineStyle: { color: "#22334f" } },
+        axisLine: { lineStyle: { color: CHART_INK.axis } },
         axisTick: { show: false },
-        axisLabel: { color: "#8ba0bd", fontFamily: FONT_SANS, fontSize: 11 },
+        axisLabel: { color: CHART_INK.text, fontFamily: FONT_SANS, fontSize: 11 },
       },
       series: [
         {
           type: "bar",
-          barMaxWidth: 26,
-          itemStyle: { color: BAR, borderRadius: [0, 3, 3, 0] },
+          barMaxWidth: 16,
+          // Radius on the data end only.
+          itemStyle: { color: CHART_SERIES[0], borderRadius: [0, 3, 3, 0] },
+          // Direct value labels at the bar ends — no running to a tooltip.
+          // Text wears ink, never the series color.
+          label: {
+            show: true,
+            position: "right" as const,
+            distance: 6,
+            color: CHART_INK.text,
+            fontFamily: FONT_MONO,
+            fontSize: 11,
+            formatter: (p: unknown) => fmtInt((p as { value: number }).value ?? 0),
+          },
           data: bands.map((b) => b.total),
         },
       ],

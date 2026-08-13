@@ -8,58 +8,77 @@ import { LiveStatus } from "./LiveStatus";
 import { LogoutButton } from "./LogoutButton";
 
 /**
- * Two rows: identity + utilities above, navigation below. The single-row
- * version packed the logo, the language switch, a clock, a seven-pill
- * two-group nav and logout into one wrapping cluster — on anything narrower
- * than a desktop it collapsed into a tall pile. Splitting gives the nav the
- * full 1240px line and turns the top row into a stable utility bar.
+ * App chrome, two renderings from one server component:
+ * - ≥lg: fixed left sidebar (232px, chrome navy) — identity on top, grouped
+ *   vertical nav in the middle, utilities (clock / language / admin / logout)
+ *   pinned to the bottom.
+ * - <lg: compact sticky top bar (identity + utilities) with the horizontal
+ *   scroll nav on its own row underneath.
+ * Rendered on the server and passed into AppChrome, which adds the matching
+ * content padding.
  */
 export async function SiteHeader() {
   const S = await getS();
+  const canLogout = Boolean(process.env.SITE_PASSWORD);
+
+  const identity = (
+    <Link href="/" className="flex min-w-0 items-center gap-2.5">
+      <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-white p-[2px]">
+        <Image
+          src="/moh-logo.jpg"
+          alt={S.ministry}
+          width={36}
+          height={36}
+          className="h-full w-full rounded-full object-contain"
+          priority
+        />
+      </span>
+      <span className="min-w-0 leading-tight">
+        <span className="block truncate text-[0.55rem] font-medium uppercase tracking-[0.1em] text-ink-faint">
+          {S.ministry}
+        </span>
+        <span className="block truncate text-[0.82rem] font-bold tracking-tight text-ink">
+          {S.system}
+        </span>
+        <span className="block truncate font-mono text-[0.58rem] tracking-wide text-ink-faint">
+          {S.argosDomain}
+        </span>
+      </span>
+    </Link>
+  );
+
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-gradient-to-b from-band to-band-2 text-white shadow-band">
-      <div className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-2 sm:px-6">
-        <Link href="/" className="flex min-w-0 items-center gap-3">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white p-[3px] shadow-[0_2px_10px_rgba(0,0,0,0.25)]">
-            <Image
-              src="/moh-logo.jpg"
-              alt={S.ministry}
-              width={44}
-              height={44}
-              className="h-full w-full rounded-full object-contain"
-              priority
-            />
-          </span>
-          <span className="min-w-0 leading-tight">
-            <span className="block truncate text-[0.62rem] font-medium uppercase tracking-[0.12em] text-white/55">
-              {S.ministry}
-            </span>
-            <span className="flex items-center gap-2">
-              <span className="truncate text-[1rem] font-bold tracking-tight">
-                {S.system}
-              </span>
-              <span className="hidden rounded-full border border-white/20 bg-white/5 px-2 py-0.5 font-mono text-[0.6rem] tracking-wide text-white/70 sm:inline">
-                {S.argosDomain}
-              </span>
-            </span>
-          </span>
-        </Link>
-        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
-          {/* Decorative clock — hidden below md, where it only costs width. */}
-          <span className="hidden md:block">
-            <LiveStatus />
-          </span>
-          <LangSwitch />
-          <AdminLink />
-          {process.env.SITE_PASSWORD ? <LogoutButton /> : null}
+    <>
+      {/* Desktop: fixed left sidebar */}
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[232px] flex-col border-r border-line-soft bg-chrome lg:flex">
+        <div className="border-b border-line-soft px-4 py-3.5">{identity}</div>
+        <div className="scroll-quiet flex-1 overflow-y-auto px-2 py-4">
+          <Nav variant="sidebar" />
         </div>
-      </div>
-      {/* The border spans the full viewport; the nav stays in the container. */}
-      <div className="border-t border-white/10">
-        <div className="mx-auto max-w-[1240px] px-4 py-1.5 sm:px-6">
+        <div className="space-y-2.5 border-t border-line-soft px-3 py-3">
+          <LiveStatus />
+          <div className="flex flex-wrap items-center gap-2">
+            <LangSwitch />
+            <AdminLink />
+            {canLogout ? <LogoutButton /> : null}
+          </div>
+        </div>
+      </aside>
+
+      {/* Mobile: compact sticky top bar + horizontal scroll nav */}
+      <header className="sticky top-0 z-40 border-b border-line-soft bg-chrome lg:hidden">
+        <div className="flex items-center justify-between gap-3 px-4 py-2">
+          {identity}
+          <div className="flex shrink-0 items-center gap-2">
+            <LangSwitch />
+            <AdminLink />
+            {canLogout ? <LogoutButton /> : null}
+          </div>
+        </div>
+        <div className="border-t border-line-soft px-4 py-1.5">
           <Nav />
         </div>
-      </div>
-    </header>
+      </header>
+    </>
   );
 }

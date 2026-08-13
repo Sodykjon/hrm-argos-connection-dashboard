@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
  *  The dashboard data changes only when a new report is uploaded (about once a
  *  day), so there is deliberately NO periodic server refresh here — an auto
  *  refresh would re-render the page on the server every few seconds and burn
- *  Vercel Blob operations for no benefit. Fresh data appears on navigation or a
+ *  storage operations for no benefit. Fresh data appears on navigation or a
  *  manual reload. */
 export function LiveStatus() {
   const [clock, setClock] = useState("--:--:--");
@@ -23,14 +23,12 @@ export function LiveStatus() {
   }, []);
 
   return (
-    <div className="flex items-center gap-2.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5">
+    <div className="flex items-center gap-2.5 rounded-lg border border-line-soft bg-surface px-3 py-1.5">
       <span className="relative flex h-2 w-2">
         <span className="live-dot absolute inline-flex h-2 w-2 rounded-full bg-ul" />
         <span className="relative inline-flex h-2 w-2 rounded-full bg-ul" />
       </span>
-      <span className="tnum text-[0.8rem] font-semibold tabular-nums text-white/90">
-        {clock}
-      </span>
+      <span className="tnum text-[0.8rem] font-semibold text-ink">{clock}</span>
     </div>
   );
 }

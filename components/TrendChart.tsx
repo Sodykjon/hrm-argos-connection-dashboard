@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Chart } from "./Chart";
 import type { ManifestEntry } from "@/lib/types";
 import { fmtDate, fmtPct, fmtInt, toPct } from "@/lib/format";
-import { FONT_MONO, FONT_SANS, type EChartsOption } from "@/lib/echarts";
+import { FONT_MONO, FONT_SANS, CHART_SERIES, CHART_INK, type EChartsOption } from "@/lib/echarts";
 import { regionLabel } from "@/lib/regions";
 import { useS, useLang } from "@/lib/i18n/client";
 
@@ -90,10 +90,11 @@ export function TrendChart({ history }: { history: ManifestEntry[] }) {
 
     return {
       grid: { left: 44, right: 18, top: 46, bottom: 34 },
-      // The climb badge lives on the chart itself: the growth since the first
+      // The climb note lives on the chart itself: the growth since the first
       // report is the page's whole message, and it should not depend on the
       // reader noticing a tile elsewhere. Values are real; the axis below is
       // clearly labelled, so the tightened range amplifies without inventing.
+      // Status green + the explanatory label beneath — never color alone.
       ...(grew
         ? {
             graphic: [
@@ -106,22 +107,20 @@ export function TrendChart({ history }: { history: ManifestEntry[] }) {
                   text: `↑ ${S.trend.deltaPts(
                     deltaPts.toFixed(1).replace(".", ","),
                   )}`,
-                  fill: "#2fd07a",
+                  fill: "#199e70",
                   fontFamily: FONT_MONO,
-                  fontSize: 22,
+                  fontSize: 20,
                   fontWeight: "bold",
-                  shadowBlur: 14,
-                  shadowColor: "rgba(47,208,122,0.5)",
                 },
               },
               {
                 type: "text",
                 left: 66,
-                top: 40,
+                top: 38,
                 silent: true,
                 style: {
                   text: S.trend.sinceFirst,
-                  fill: "#7086a4",
+                  fill: CHART_INK.faint,
                   fontFamily: FONT_SANS,
                   fontSize: 11,
                 },
@@ -133,9 +132,11 @@ export function TrendChart({ history }: { history: ManifestEntry[] }) {
         // Item trigger on the dot series only: the shaping curve must never
         // answer a hover with an interpolated value.
         trigger: "item",
-        backgroundColor: "#0b3663",
-        borderWidth: 0,
-        textStyle: { color: "#fff", fontFamily: FONT_SANS, fontSize: 12 },
+        backgroundColor: CHART_INK.tooltipBg,
+        borderColor: CHART_INK.tooltipBorder,
+        borderWidth: 1,
+        extraCssText: "box-shadow: none;",
+        textStyle: { color: "#e8effa", fontFamily: FONT_SANS, fontSize: 12 },
         formatter: (params: unknown) => {
           const { dataIndex } = params as { dataIndex: number };
           const p = points[dataIndex];
@@ -155,10 +156,10 @@ export function TrendChart({ history }: { history: ManifestEntry[] }) {
         max: n - 1 + 0.2,
         interval: 1,
         splitLine: { show: false },
-        axisLine: { lineStyle: { color: "#22334f" } },
+        axisLine: { lineStyle: { color: CHART_INK.axis } },
         axisTick: { show: false },
         axisLabel: {
-          color: "#8ba0bd",
+          color: CHART_INK.text,
           fontFamily: FONT_MONO,
           fontSize: 11,
           // Labels pinned to the integer slots explicitly. Interval ticks on a
@@ -185,9 +186,9 @@ export function TrendChart({ history }: { history: ManifestEntry[] }) {
         min: ({ min }: { min: number }) =>
           Math.max(0, Math.floor((min - 3) / 5) * 5),
         max: 100,
-        splitLine: { lineStyle: { color: "#172a45" } },
+        splitLine: { lineStyle: { color: CHART_INK.grid, type: "solid", width: 1 } },
         axisLabel: {
-          color: "#8ba0bd",
+          color: CHART_INK.text,
           fontFamily: FONT_MONO,
           fontSize: 11,
           formatter: "{value}%",
@@ -204,19 +205,19 @@ export function TrendChart({ history }: { history: ManifestEntry[] }) {
           smoothMonotone: "x",
           symbol: "none",
           data: curveData,
-          lineStyle: { color: "#2fd07a", width: 3, shadowBlur: 12, shadowColor: "rgba(47,208,122,0.55)" },
-          areaStyle: { color: "rgba(47,208,122,0.14)" },
+          lineStyle: { color: CHART_SERIES[0], width: 2 },
+          areaStyle: { color: "rgba(57, 135, 229, 0.08)" },
           markLine: {
             silent: true,
             symbol: "none",
             data: [
               {
                 yAxis: 100,
-                lineStyle: { color: "#f7c14b", type: "dashed", width: 1.5 },
+                lineStyle: { color: "#c98500", type: "dashed", width: 1 },
                 label: {
                   formatter: S.goal.target100,
                   position: "insideEndTop",
-                  color: "#f7c14b",
+                  color: "#c98500",
                   fontFamily: FONT_MONO,
                   fontSize: 10,
                 },
@@ -227,11 +228,11 @@ export function TrendChart({ history }: { history: ManifestEntry[] }) {
                 ? [
                     {
                       yAxis: toPct(first.percent),
-                      lineStyle: { color: "#7086a4", type: "dashed" as const, width: 1 },
+                      lineStyle: { color: CHART_INK.faint, type: "dashed" as const, width: 1 },
                       label: {
                         formatter: `${fmtDate(first.date)} · ${fmtPct(first.percent, 1)}`,
                         position: "insideStartBottom" as const,
-                        color: "#7086a4",
+                        color: CHART_INK.faint,
                         fontFamily: FONT_MONO,
                         fontSize: 10,
                       },
@@ -249,16 +250,16 @@ export function TrendChart({ history }: { history: ManifestEntry[] }) {
               {
                 type: "scatter" as const,
                 silent: true,
-                symbolSize: 9,
+                symbolSize: 7,
                 data: [knee],
-                itemStyle: { color: "#2fd07a", borderColor: "#081222", borderWidth: 2 },
+                itemStyle: { color: CHART_SERIES[0], borderColor: "#0b1220", borderWidth: 2 },
                 label: {
                   show: true,
                   position: "bottom" as const,
                   formatter: `${KNEE_DATE_LABEL} · ${KNEE_PCT}%`,
                   fontFamily: FONT_MONO,
                   fontSize: 11,
-                  color: "#8ba0bd",
+                  color: CHART_INK.faint,
                 },
               },
             ]
@@ -267,16 +268,16 @@ export function TrendChart({ history }: { history: ManifestEntry[] }) {
           // The measured reports: dots, endpoint labels, and the only series
           // the tooltip answers for.
           type: "scatter",
-          symbolSize: 9,
+          symbolSize: 7,
           data: dotsData,
-          itemStyle: { color: "#2fd07a", borderColor: "#081222", borderWidth: 2 },
+          itemStyle: { color: CHART_SERIES[0], borderColor: "#0b1220", borderWidth: 2 },
           label: {
             show: true,
             position: "top",
             fontFamily: FONT_MONO,
             fontSize: 11,
             fontWeight: "bold",
-            color: "#eaf1fb",
+            color: "#e8effa",
             formatter: (p: unknown) => {
               const { dataIndex, value } = p as {
                 dataIndex: number;

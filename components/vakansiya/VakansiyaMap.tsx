@@ -1,9 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { echarts, type EChartsType, FONT_SANS, FONT_MONO } from "@/lib/echarts";
+import {
+  echarts,
+  type EChartsType,
+  FONT_SANS,
+  FONT_MONO,
+  CHART_SEQ,
+  CHART_INK,
+} from "@/lib/echarts";
 import type { KadrlarStat } from "@/lib/types";
-import { riskRamp, riskT, riskColor } from "@/lib/pension-metrics";
+import { riskRamp, riskT } from "@/lib/pension-metrics";
 import { vacancyMetrics } from "@/lib/vakansiya-metrics";
 import { toPct, fmtInt, fmtPct } from "@/lib/format";
 import { regionLabel, regionLabelShort } from "@/lib/regions";
@@ -16,8 +23,11 @@ interface VakansiyaMapProps {
   onSelect?: (name: string) => void;
 }
 
-// Green -> red: a high vacancy rate is a staffing gap, so high is bad.
-const RAMP = ["#2fd07a", "#9ee34f", "#f7b23b", "#ff5a63"];
+// Single-hue sequential ramp (low = dark, high = light). The scale is
+// relative and neutral; the printed endpoints under the map say what the
+// extremes are, the color itself carries no good/bad judgement.
+const seqColor = (t: number) =>
+  CHART_SEQ[Math.round(t * (CHART_SEQ.length - 1))];
 
 const ENCLAVE_MARKERS: Record<string, [number, number]> = {
   "Тошкент шаҳри": [69.28, 41.31],
@@ -98,7 +108,7 @@ export function VakansiyaMap({
           vacant: stat.vacant,
           filled: stat.total,
           stavka: stat.stavka,
-          itemStyle: { color: riskColor(riskT(m.rate, ramp)) },
+          itemStyle: { color: seqColor(riskT(m.rate, ramp)) },
         };
       });
 
@@ -120,10 +130,12 @@ export function VakansiyaMap({
       {
         tooltip: {
           trigger: "item",
-          backgroundColor: "#0b3663",
-          borderWidth: 0,
+          backgroundColor: CHART_INK.tooltipBg,
+          borderColor: CHART_INK.tooltipBorder,
+          borderWidth: 1,
           padding: [10, 12],
-          textStyle: { color: "#fff", fontFamily: FONT_SANS, fontSize: 12 },
+          extraCssText: "box-shadow:none;",
+          textStyle: { color: "#e8effa", fontFamily: FONT_SANS, fontSize: 12 },
           formatter: tooltipFormatter,
         },
         visualMap: {
@@ -138,8 +150,12 @@ export function VakansiyaMap({
           itemHeight: 90,
           calculable: true,
           text: [fmtPct(ramp.max, 1), fmtPct(ramp.min, 1)],
-          inRange: { color: RAMP },
-          textStyle: { color: "#8ba0bd", fontFamily: FONT_MONO, fontSize: 10 },
+          inRange: { color: [...CHART_SEQ] },
+          textStyle: {
+            color: CHART_INK.text,
+            fontFamily: FONT_MONO,
+            fontSize: 10,
+          },
         },
         geo: {
           map: "uzbekistan",
@@ -159,23 +175,21 @@ export function VakansiyaMap({
             layoutCenter: MAP_LAYOUT.center,
             layoutSize: MAP_LAYOUT.size,
             itemStyle: {
-              borderColor: "rgba(140,175,225,0.16)",
+              borderColor: "#23395a",
               borderWidth: 1,
-              areaColor: "#152c4e",
+              areaColor: "#16253d",
             },
             emphasis: {
               label: {
                 show: true,
-                color: "#eaf1fb",
+                color: "#e8effa",
                 fontFamily: FONT_SANS,
                 fontWeight: 600,
                 fontSize: 11,
               },
               itemStyle: {
-                borderColor: "#3fb6ff",
+                borderColor: "#6fb0f5",
                 borderWidth: 1.5,
-                shadowBlur: 16,
-                shadowColor: "rgba(63,182,255,0.6)",
               },
             },
             label: { show: false },
@@ -189,10 +203,8 @@ export function VakansiyaMap({
             symbolSize: 16,
             data: enclaveData,
             itemStyle: {
-              borderColor: "#ffffff",
-              borderWidth: 2,
-              shadowBlur: 5,
-              shadowColor: "rgba(11,27,43,0.35)",
+              borderColor: "#e8effa",
+              borderWidth: 1.5,
             },
             label: { show: false },
             emphasis: {
@@ -202,14 +214,14 @@ export function VakansiyaMap({
                 position: "right",
                 distance: 6,
                 formatter: (p: { name: string }) => regionLabelShort(p.name, lang),
-                color: "#eaf1fb",
+                color: "#e8effa",
                 fontFamily: FONT_SANS,
                 fontWeight: 600,
                 fontSize: 10.5,
-                backgroundColor: "#0c1f3b",
+                backgroundColor: CHART_INK.tooltipBg,
                 padding: [3, 6],
-                borderRadius: 5,
-                borderColor: "#3fb6ff",
+                borderRadius: 4,
+                borderColor: CHART_INK.tooltipBorder,
                 borderWidth: 1,
               },
             },

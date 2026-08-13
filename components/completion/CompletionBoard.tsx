@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import type { CompletionRegionStat } from "@/lib/types";
 import { CompletionMap } from "./CompletionMap";
 import { isGeographicRegion, regionSlug, regionLabel } from "@/lib/regions";
-import { rampColor, fmtInt, fmtPct } from "@/lib/format";
+import { fmtInt, fmtPct } from "@/lib/format";
 import { useS, useLang } from "@/lib/i18n/client";
 
 export function CompletionBoard({ regions }: { regions: CompletionRegionStat[] }) {
@@ -54,7 +54,6 @@ export function CompletionBoard({ regions }: { regions: CompletionRegionStat[] }
           <ol className="scroll-quiet flex max-h-[420px] flex-col gap-0.5 overflow-y-auto pr-1">
             {ranked.map((r, i) => {
               const isActive = active === r.name;
-              const color = rampColor(r.avg);
               return (
                 <li key={r.name}>
                   <Link
@@ -64,7 +63,7 @@ export function CompletionBoard({ regions }: { regions: CompletionRegionStat[] }
                     onFocus={() => setActive(r.name)}
                     onBlur={() => setActive(null)}
                     className={`flex items-center gap-3 rounded-lg px-2 py-1.5 transition-colors ${
-                      isActive ? "bg-paper" : "hover:bg-paper"
+                      isActive ? "bg-surface-2" : "hover:bg-surface-2"
                     }`}
                   >
                     <span className="tnum grid h-6 w-6 shrink-0 place-items-center rounded-md bg-line-soft text-[0.72rem] font-semibold text-ink-soft">
@@ -75,18 +74,15 @@ export function CompletionBoard({ regions }: { regions: CompletionRegionStat[] }
                         <span className="truncate text-[0.83rem] font-medium">
                           {regionLabel(r.name, lang)}
                         </span>
-                        <span
-                          className="tnum shrink-0 text-[0.83rem] font-semibold"
-                          style={{ color }}
-                        >
+                        <span className="tnum shrink-0 text-[0.83rem] font-semibold text-ink">
                           {fmtPct(r.avg, 1)}
                         </span>
                       </span>
                       <span className="mt-1 flex items-center gap-2">
-                        <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-line-soft">
-                          <span
-                            className="block h-full rounded-full"
-                            style={{ width: `${r.avg * 100}%`, background: color }}
+                        <span className="cellbar flex-1">
+                          <i
+                            className="bg-sov"
+                            style={{ width: `${r.avg * 100}%` }}
                           />
                         </span>
                         <span className="tnum shrink-0 text-[0.66rem] text-ink-faint">

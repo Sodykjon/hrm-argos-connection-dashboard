@@ -10,7 +10,7 @@ import { CompletionDistribution } from "@/components/completion/CompletionDistri
 import { CompletionTrend } from "@/components/completion/CompletionTrend";
 import { CompletionTable } from "@/components/completion/CompletionTable";
 import { Reveal, RevealGroup, RevealItem } from "@/components/motion/Reveal";
-import { fmtDate, fmtPct, toPct, rampColor } from "@/lib/format";
+import { fmtDate, fmtPct, toPct } from "@/lib/format";
 import { CENTRAL } from "@/lib/regions";
 import { getS } from "@/lib/i18n/server";
 
@@ -39,7 +39,6 @@ export default async function CompletionPage() {
     regions.find((r) => r.name === CENTRAL)?.avg ??
     orgs.find((o) => o.id === "1052")?.completion ??
     0;
-  const centralColor = rampColor(central);
 
   // The campaign-start baseline for the central apparatus. NOT from stored
   // data: every CSV we hold (24.07 onwards) already shows ~90%, so the climb
@@ -78,7 +77,7 @@ export default async function CompletionPage() {
               <AnimatedNumber
                 value={toPct(overall.avg)}
                 kind="pct"
-                className="text-grad-ul tnum text-[2.1rem] font-bold leading-none"
+                className="tnum text-[2.1rem] font-bold leading-none text-ink"
               />
             </span>
           </div>
@@ -103,12 +102,9 @@ export default async function CompletionPage() {
           href="/toldirilish/markaziy-apparat"
           className="card card-link group flex items-center gap-4 p-4 sm:gap-5 sm:p-5"
         >
-          <span
-            className="grid h-12 w-12 shrink-0 place-items-center rounded-xl"
-            style={{ background: `${centralColor}1f`, border: `1px solid ${centralColor}55` }}
-          >
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-lg border border-line bg-surface-2 text-sov">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden>
-              <path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6M9.5 12h.01M14.5 12h.01" stroke={centralColor} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6M9.5 12h.01M14.5 12h.01" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </span>
           <div className="min-w-0 flex-1">
@@ -121,9 +117,9 @@ export default async function CompletionPage() {
                 <span className="text-[0.68rem] uppercase tracking-wide text-ink-faint">
                   {S.completion.centralBefore}
                 </span>
-                <span className="block h-1.5 overflow-hidden rounded-full bg-line-soft">
-                  <span
-                    className="block h-full rounded-full bg-och/70"
+                <span className="cellbar">
+                  <i
+                    className="bg-och"
                     style={{ width: `${CENTRAL_BASELINE * 100}%` }}
                   />
                 </span>
@@ -134,35 +130,22 @@ export default async function CompletionPage() {
                 <span className="text-[0.68rem] uppercase tracking-wide text-ink-faint">
                   {S.completion.centralNow}
                 </span>
-                <span className="block h-2 overflow-hidden rounded-full bg-line-soft">
-                  <span
-                    className="block h-full rounded-full"
-                    style={{
-                      width: `${central * 100}%`,
-                      background: centralColor,
-                      boxShadow: `0 0 10px ${centralColor}66`,
-                    }}
-                  />
+                <span className="cellbar">
+                  <i className="bg-sov" style={{ width: `${central * 100}%` }} />
                 </span>
-                <span
-                  className="tnum text-right text-[0.78rem] font-semibold"
-                  style={{ color: centralColor }}
-                >
+                <span className="tnum text-right text-[0.78rem] font-semibold text-ink">
                   {fmtPct(central, 1)}
                 </span>
               </span>
             ) : (
-              <span className="mt-2 block h-1.5 w-full max-w-[320px] overflow-hidden rounded-full bg-line-soft">
-                <span
-                  className="block h-full rounded-full"
-                  style={{ width: `${central * 100}%`, background: centralColor }}
-                />
+              <span className="cellbar mt-2 block w-full max-w-[320px]">
+                <i className="bg-sov" style={{ width: `${central * 100}%` }} />
               </span>
             )}
           </div>
           <div className="shrink-0 text-right">
             {centralGrew && (
-              <span className="mb-1 inline-flex items-center gap-1 rounded-full border border-ul/30 bg-ul-soft px-2 py-0.5 text-[0.72rem] font-bold text-ul">
+              <span className="mb-1 inline-flex items-center gap-1 rounded-md border border-ul/30 bg-ul-soft px-2 py-0.5 text-[0.72rem] font-bold text-ul">
                 <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden>
                   <path d="M6 10V2m0 0L2.5 5.5M6 2l3.5 3.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
@@ -171,7 +154,7 @@ export default async function CompletionPage() {
                 )}
               </span>
             )}
-            <span className="block" style={{ color: centralColor }}>
+            <span className="block text-ink">
               <AnimatedNumber
                 value={toPct(central)}
                 kind="pct"

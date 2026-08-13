@@ -13,19 +13,11 @@ import {
   type SpecCat,
   type SpecVals,
 } from "@/lib/spec";
-import { fmtInt, fmtPct, rampColor } from "@/lib/format";
+import { fmtInt, fmtPct } from "@/lib/format";
 import { regionLabel, regionSlug } from "@/lib/regions";
 import { useS, useLang } from "@/lib/i18n/client";
 
 type GroupKey = "all" | SpecCat["grp"];
-
-// Absolute anchors for coloring one specialty's coverage: 50% and below is
-// unambiguously red, 100%+ green. A relative ramp would repaint the same value
-// a different color for every specialty, which reads as noise when switching.
-function covColor(share: number): string {
-  const t = Math.max(0, Math.min(1, (share - 0.5) / 0.5));
-  return rampColor(t);
-}
 
 function normQ(s: string): string {
   return s
@@ -123,7 +115,7 @@ export function SpecExplorer({ initialSlug }: { initialSlug?: string }) {
               <button
                 key={g.key}
                 onClick={() => setGrp(g.key)}
-                className={`whitespace-nowrap rounded-full px-2.5 py-1 text-[0.7rem] font-medium transition-colors ${
+                className={`whitespace-nowrap rounded-lg px-2.5 py-1 text-[0.7rem] font-medium transition-colors ${
                   grp === g.key
                     ? "bg-sov text-white"
                     : "bg-paper text-ink-soft hover:bg-line-soft"
@@ -145,8 +137,10 @@ export function SpecExplorer({ initialSlug }: { initialSlug?: string }) {
               <li key={cat.slug}>
                 <button
                   onClick={() => select(cat.slug)}
-                  className={`flex w-full items-center gap-2 px-3 py-2 text-left transition-colors ${
-                    active ? "bg-sov/15" : "hover:bg-paper"
+                  className={`flex w-full items-center gap-2 border-l-2 px-3 py-2 text-left transition-colors ${
+                    active
+                      ? "border-sov bg-surface-2"
+                      : "border-transparent hover:bg-surface-2"
                   }`}
                 >
                   <span className="min-w-0 flex-1">
@@ -165,10 +159,7 @@ export function SpecExplorer({ initialSlug }: { initialSlug?: string }) {
                     </span>
                   </span>
                   <span className="shrink-0 text-right">
-                    <span
-                      className="tnum block text-[0.8rem] font-semibold"
-                      style={{ color: covColor(taminl) }}
-                    >
+                    <span className="tnum block text-[0.8rem] font-semibold">
                       {fmtPct(taminl, 0)}
                     </span>
                     {gap > 0.5 && (
@@ -242,7 +233,6 @@ function SpecDetail({ cat }: { cat: SpecCat }) {
           <Kpi
             label={S.tarkib.spec.kpi.taminl}
             value={fmtPct(taminl, 1)}
-            color={covColor(taminl)}
             hint={S.tarkib.spec.kpi.taminlHint}
           />
           <Kpi
@@ -292,7 +282,6 @@ function SpecDetail({ cat }: { cat: SpecCat }) {
         <div className="flex flex-col gap-1">
           {rows.map((r) => {
             const t = specTaminl(r.v);
-            const color = covColor(t);
             // Bars top out at 120% so over-staffed regions stay readable
             // without flattening everyone else.
             const width = Math.min(100, (t / 1.2) * 100);
@@ -303,7 +292,7 @@ function SpecDetail({ cat }: { cat: SpecCat }) {
                   onClick={() => setExpanded(open ? null : r.name)}
                   aria-expanded={open}
                   className={`flex w-full items-center gap-2 rounded-lg px-1.5 py-1 text-left transition-colors ${
-                    open ? "bg-paper" : "hover:bg-paper"
+                    open ? "bg-surface-2" : "hover:bg-surface-2"
                   }`}
                 >
                   <svg
@@ -318,25 +307,22 @@ function SpecDetail({ cat }: { cat: SpecCat }) {
                   >
                     <path d="m6 3 5 5-5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
-                  <span className="w-[10.4rem] shrink-0 truncate text-[0.78rem]">
+                  <span className="w-[10.4rem] shrink-0 text-[0.78rem] leading-tight">
                     {regionLabel(r.name, lang)}
                   </span>
-                  <span className="relative h-2.5 flex-1 overflow-hidden rounded-full bg-line-soft">
+                  <span className="relative h-1.5 flex-1 overflow-hidden rounded-[3px] bg-line-soft">
                     <span
-                      className="absolute inset-y-0 left-0 rounded-full"
-                      style={{ width: `${width}%`, background: color }}
+                      className="absolute inset-y-0 left-0 rounded-r-[3px] bg-sov"
+                      style={{ width: `${width}%` }}
                     />
                     {/* 100% reference tick */}
                     <span
-                      className="absolute inset-y-0 w-px bg-white/40"
+                      className="absolute inset-y-0 w-px bg-ink-soft/60"
                       style={{ left: `${(1 / 1.2) * 100}%` }}
                       aria-hidden
                     />
                   </span>
-                  <span
-                    className="tnum w-14 shrink-0 text-right text-[0.78rem] font-semibold"
-                    style={{ color }}
-                  >
+                  <span className="tnum w-14 shrink-0 text-right text-[0.78rem] font-semibold">
                     {fmtPct(t, 0)}
                   </span>
                   <span className="tnum hidden w-24 shrink-0 text-right text-[0.7rem] text-ink-faint sm:block">
@@ -357,31 +343,33 @@ function SpecDetail({ cat }: { cat: SpecCat }) {
         </h3>
         <div className="scroll-quiet overflow-x-auto">
           <table className="w-full border-collapse text-left text-[0.78rem]">
-            <thead>
-              <tr className="border-b border-line text-[0.66rem] uppercase tracking-wide text-ink-faint">
-                <th className="px-3 py-2 font-medium">{S.tarkib.col.region}</th>
-                <th className="tnum px-2 py-2 text-right font-medium">
+            <thead className="sticky top-0 z-10 bg-surface">
+              <tr className="border-b border-line">
+                <th className="eyebrow px-3 py-2 text-left font-medium">
+                  {S.tarkib.col.region}
+                </th>
+                <th className="eyebrow px-2 py-2 text-right font-medium">
                   {S.tarkib.col.shtat}
                 </th>
-                <th className="tnum px-2 py-2 text-right font-medium">
+                <th className="eyebrow px-2 py-2 text-right font-medium">
                   {S.tarkib.col.jismoniy}
                 </th>
-                <th className="tnum hidden px-2 py-2 text-right font-medium sm:table-cell">
+                <th className="eyebrow hidden px-2 py-2 text-right font-medium sm:table-cell">
                   {S.tarkib.catCol.bosh}
                 </th>
-                <th className="tnum px-2 py-2 text-right font-medium">
+                <th className="eyebrow px-2 py-2 text-right font-medium">
                   {S.tarkib.col.taminl}
                 </th>
-                <th className="tnum px-2 py-2 text-right font-medium">
+                <th className="eyebrow px-2 py-2 text-right font-medium">
                   {S.tarkib.gapCol.gap}
                 </th>
-                <th className="tnum hidden px-2 py-2 text-right font-medium md:table-cell">
+                <th className="eyebrow hidden px-2 py-2 text-right font-medium md:table-cell">
                   {S.tarkib.catCol.koef}
                 </th>
-                <th className="tnum hidden px-2 py-2 text-right font-medium md:table-cell">
+                <th className="eyebrow hidden px-2 py-2 text-right font-medium md:table-cell">
                   {S.tarkib.gapCol.pens}
                 </th>
-                <th className="tnum hidden px-2 py-2 text-right font-medium lg:table-cell">
+                <th className="eyebrow hidden px-2 py-2 text-right font-medium lg:table-cell">
                   {S.tarkib.col.r5}
                 </th>
               </tr>
@@ -390,7 +378,7 @@ function SpecDetail({ cat }: { cat: SpecCat }) {
               {rows.map((r) => (
                 <SpecRow key={r.name} name={regionLabel(r.name, lang)} v={r.v} />
               ))}
-              <tr className="border-t border-line bg-paper font-semibold">
+              <tr className="border-t border-line font-semibold">
                 <td className="px-3 py-2">{S.tarkib.totalRow}</td>
                 <td className="tnum px-2 py-2 text-right">{fmtInt(v[SV.shtat])}</td>
                 <td className="tnum px-2 py-2 text-right">{fmtInt(v[SV.jismoniy])}</td>
@@ -485,31 +473,27 @@ function DistPanel({
   }
 
   return (
-    <div className="mb-1 ml-5 rounded-lg border border-line-soft bg-band/40 px-3 py-2">
+    <div className="mb-1 ml-5 rounded-lg border border-line-soft bg-paper px-3 py-2">
       <div className="flex flex-col gap-[3px]">
         {rows.map((r) => {
-          const color = covColor(r.t);
           const width = Math.min(100, (r.t / 1.2) * 100);
           return (
             <div key={r.name} className="flex items-center gap-2">
-              <span className="w-[9.4rem] shrink-0 truncate text-[0.72rem] text-ink-soft">
+              <span className="w-[9.4rem] shrink-0 text-[0.72rem] leading-tight text-ink-soft">
                 {r.name}
               </span>
-              <span className="relative h-2 flex-1 overflow-hidden rounded-full bg-line-soft">
+              <span className="relative h-1 flex-1 overflow-hidden rounded-[3px] bg-line-soft">
                 <span
-                  className="absolute inset-y-0 left-0 rounded-full"
-                  style={{ width: `${width}%`, background: color }}
+                  className="absolute inset-y-0 left-0 rounded-r-[3px] bg-sov"
+                  style={{ width: `${width}%` }}
                 />
                 <span
-                  className="absolute inset-y-0 w-px bg-white/40"
+                  className="absolute inset-y-0 w-px bg-ink-soft/60"
                   style={{ left: `${(1 / 1.2) * 100}%` }}
                   aria-hidden
                 />
               </span>
-              <span
-                className="tnum w-12 shrink-0 text-right text-[0.72rem] font-semibold"
-                style={{ color }}
-              >
+              <span className="tnum w-12 shrink-0 text-right text-[0.72rem] font-semibold">
                 {fmtPct(r.t, 0)}
               </span>
               <span className="tnum w-[4.6rem] shrink-0 text-right text-[0.68rem] text-ink-faint">
@@ -538,7 +522,7 @@ function Kpi({
   hint?: string;
 }) {
   return (
-    <div className="rounded-xl border border-line bg-paper px-3 py-2.5">
+    <div className="rounded-lg border border-line-soft bg-paper px-3 py-2.5">
       <p className="text-[0.64rem] font-semibold uppercase tracking-wide text-ink-faint">
         {label}
       </p>
@@ -556,7 +540,7 @@ function SpecRow({ name, v }: { name: string; v: SpecVals }) {
   const pensV = v[SV.pens];
   const rr5 = specR5Share(v);
   return (
-    <tr className="border-b border-line-soft hover:bg-paper">
+    <tr className="border-b border-line-soft hover:bg-surface-2">
       <td className="px-3 py-2 font-medium leading-snug">{name}</td>
       <td className="tnum px-2 py-2 text-right text-ink-soft">
         {fmtInt(v[SV.shtat])}
@@ -565,10 +549,7 @@ function SpecRow({ name, v }: { name: string; v: SpecVals }) {
       <td className="tnum hidden px-2 py-2 text-right text-ink-soft sm:table-cell">
         {fmtInt(v[SV.bosh])}
       </td>
-      <td
-        className="tnum px-2 py-2 text-right font-semibold"
-        style={{ color: covColor(t) }}
-      >
+      <td className="tnum px-2 py-2 text-right font-semibold">
         {fmtPct(t, 0)}
       </td>
       <td

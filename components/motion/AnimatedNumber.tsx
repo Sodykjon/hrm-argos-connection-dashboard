@@ -9,9 +9,11 @@ function fmt(v: number, kind: "int" | "pct"): string {
   return fmtInt(v);
 }
 
-/** Counts to `value` on mount, and re-animates whenever `value` changes (so
- *  the 30s auto-refresh visibly ticks). Formats internally (no function props
- *  cross the server→client boundary). Respects reduced motion. */
+/** Renders the REAL formatted value in the server HTML (no counting up from
+ *  zero — screenshots and no-JS renders show the data). After hydration it
+ *  does one subtle settle from ~90% of the value, and re-animates from the
+ *  previous value whenever `value` changes. Formats internally (no function
+ *  props cross the server→client boundary). Respects reduced motion. */
 export function AnimatedNumber({
   value,
   className,
@@ -23,28 +25,24 @@ export function AnimatedNumber({
   kind?: "int" | "pct";
   duration?: number;
 }) {
-  const [display, setDisplay] = useState(0);
-  const from = useRef(0);
+  const [display, setDisplay] = useState(value);
+  const prev = useRef<number | null>(null);
   const reduce = useReducedMotion();
 
   useEffect(() => {
-    if (reduce) {
+    const from = prev.current ?? value * 0.9;
+    prev.current = value;
+    if (reduce || from === value) {
       setDisplay(value);
-      from.current = value;
       return;
     }
-    const controls = animate(from.current, value, {
+    const controls = animate(from, value, {
       duration,
       ease: [0.2, 0.7, 0.2, 1],
       onUpdate: (v) => setDisplay(v),
     });
-    from.current = value;
     return () => controls.stop();
   }, [value, reduce, duration]);
 
-  return (
-    <span className={className} suppressHydrationWarning>
-      {fmt(display, kind)}
-    </span>
-  );
+  return <span className={className}>{fmt(display, kind)}</span>;
 }

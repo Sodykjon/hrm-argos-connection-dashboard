@@ -21,17 +21,17 @@ export async function VakansiyaHero({ stat }: { stat: KadrlarStat }) {
   const fillShare = 1 - m.rate;
 
   return (
-    <section className="border-live card rise overflow-hidden p-6 sm:p-8">
+    <section className="card rise overflow-hidden p-5 sm:p-6">
       {/* row-reverse: the ring sits LEFT on desktop, phones keep the headline
           first — same as PensionHero. */}
       <div className="flex flex-col gap-8 lg:flex-row-reverse lg:items-center lg:justify-between">
         <div className="min-w-0 flex-1">
-          <span className="eyebrow text-sov">{S.vakansiya.heroEyebrow}</span>
+          <span className="eyebrow">{S.vakansiya.heroEyebrow}</span>
 
           <p className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <AnimatedNumber
               value={m.vacant}
-              className="text-grad-ul tnum text-[3.2rem] font-bold leading-[0.9] sm:text-[4.6rem]"
+              className="tnum text-[3.2rem] font-bold leading-[0.9] text-ink sm:text-[4.2rem]"
             />
             <span className="max-w-[52ch] text-[1.05rem] leading-snug text-ink-soft sm:text-[1.3rem]">
               {S.vakansiya.heroTail(fmtPct(m.rate, 1))}
@@ -87,11 +87,11 @@ function Part({
   share?: number;
 }) {
   return (
-    <div className="rounded-xl border border-line bg-paper/60 p-4">
+    <div className="rounded-lg border border-line-soft bg-paper p-4">
       <div className="flex items-baseline justify-between gap-3">
         <span className="text-[0.82rem] font-medium text-ink-soft">{label}</span>
         {share !== undefined && (
-          <span className="tnum shrink-0 text-[0.82rem] font-semibold text-ul">
+          <span className="tnum shrink-0 text-[0.82rem] font-semibold text-ink-soft">
             {fmtPct(share, 1)}
           </span>
         )}

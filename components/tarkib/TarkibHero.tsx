@@ -4,9 +4,9 @@ import { fmtInt, fmtPct } from "@/lib/format";
 import { getS } from "@/lib/i18n/server";
 
 /**
- * The doctor-coverage strip. StatTile can only animate an integer, and the one
- * number this page leads with is a percentage — so it gets its own card, with
- * the split between official and hidden vacancy spelled out next to it.
+ * The doctor-coverage strip. The one number this page leads with is a
+ * percentage, rendered as real server HTML — no client animation, no zero
+ * flash. Flat panel, flat absolute-scale bar.
  */
 export async function TarkibHero({ region }: { region: TarkibRegion }) {
   const S = await getS();
@@ -14,15 +14,10 @@ export async function TarkibHero({ region }: { region: TarkibRegion }) {
   const hidden = vrachHidden(region);
   const v = region.vrach;
 
-  // Same visual grammar as the ranking bars: red at low coverage, green high.
   const pct = Math.min(100, share * 100);
 
   return (
-    <section className="card relative overflow-hidden p-4 sm:p-5">
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-sov to-transparent"
-        aria-hidden
-      />
+    <section className="card p-4 sm:p-5">
       <p className="eyebrow">{S.tarkib.heroEyebrow}</p>
       <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <span className="tnum text-[2.2rem] font-bold leading-none tracking-tight sm:text-[2.6rem]">
@@ -33,11 +28,9 @@ export async function TarkibHero({ region }: { region: TarkibRegion }) {
         </span>
       </div>
 
-      <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-line-soft">
-        <div
-          className="h-full rounded-full bg-gradient-to-r from-un via-warn to-ul"
-          style={{ width: `${pct}%` }}
-        />
+      {/* absolute 0–100% scale, flat sov fill */}
+      <div className="mt-3 h-1.5 w-full overflow-hidden rounded-[3px] bg-line-soft">
+        <div className="h-full bg-sov" style={{ width: `${pct}%` }} />
       </div>
 
       <p className="mt-2 text-[0.78rem] text-ink-soft">

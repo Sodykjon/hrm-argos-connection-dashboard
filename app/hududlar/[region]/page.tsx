@@ -43,21 +43,24 @@ export default async function RegionPage({
       <div>
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-[0.8rem] font-medium text-sov hover:text-sov-deep"
+          className="inline-flex items-center gap-1.5 text-[0.8rem] font-medium text-ink-soft transition-colors hover:text-ink"
         >
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden>
             <path d="m10 3-5 5 5 5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
           {S.region.back}
         </Link>
-        <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2">
-          <h1 className="text-[1.4rem] font-bold tracking-tight sm:text-[1.7rem]">
-            {regionLabel(name, lang)}
-          </h1>
-          <p className="text-[0.78rem] text-ink-faint">
-            {S.region.rankOf(rank, snapshot.regions.length)} ·{" "}
-            <span className="tnum">{fmtDate(snapshot.date)}</span> {S.overview.asOf}
-          </p>
+        <div className="mt-3">
+          <span className="eyebrow">{S.nav.regions}</span>
+          <div className="mt-1 flex flex-wrap items-baseline justify-between gap-2">
+            <h1 className="text-[1.4rem] font-bold tracking-tight sm:text-[1.7rem]">
+              {regionLabel(name, lang)}
+            </h1>
+            <p className="text-[0.78rem] text-ink-faint">
+              {S.region.rankOf(rank, snapshot.regions.length)} ·{" "}
+              <span className="tnum">{fmtDate(snapshot.date)}</span> {S.overview.asOf}
+            </p>
+          </div>
         </div>
       </div>
 
@@ -68,7 +71,7 @@ export default async function RegionPage({
           <div className="my-1">
             <ReadinessRing percent={stat.percent} />
           </div>
-          <span className="mb-1 inline-flex items-center gap-1.5 rounded-full bg-goal-soft px-2.5 py-0.5 text-[0.7rem] font-semibold text-goal">
+          <span className="mb-1 inline-flex items-center gap-1.5 rounded-md bg-goal-soft px-2.5 py-0.5 text-[0.7rem] font-semibold text-goal">
             <span className="h-1.5 w-1.5 rounded-full bg-goal" />
             {S.goal.target100}
           </span>

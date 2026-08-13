@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import type { RegionStat, Totals } from "@/lib/types";
-import { fmtInt, fmtPct, toPct, rampColor } from "@/lib/format";
+import { fmtInt, fmtPct, toPct } from "@/lib/format";
 import { regionLabel } from "@/lib/regions";
 import { useS, useLang } from "@/lib/i18n/client";
 
@@ -53,7 +53,7 @@ export function ConnectionRegionTable({
 
   return (
     <div className="card overflow-hidden">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line p-3 sm:p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-soft p-4 sm:p-5">
         <div>
           <h2 className="text-[0.95rem] font-semibold">{S.overview.regionTableTitle}</h2>
           <p className="text-[0.75rem] text-ink-faint">{S.overview.regionTableHint}</p>
@@ -72,30 +72,47 @@ export function ConnectionRegionTable({
       <div className="scroll-quiet overflow-x-auto">
         <table className="w-full border-collapse text-left text-[0.82rem]">
           <thead>
-            <tr className="border-b border-line text-[0.7rem] uppercase tracking-wide text-ink-faint">
-              <th className="px-3 py-2.5 font-medium sm:px-4">{S.overview.col.region}</th>
-              <th className="tnum px-3 py-2.5 text-right font-medium">{S.overview.col.total}</th>
-              <th className="tnum px-3 py-2.5 text-right font-medium">{S.status.ulangan}</th>
-              <th className="tnum px-3 py-2.5 text-right font-medium">{S.overview.col.percent}</th>
-              <th className="tnum px-3 py-2.5 text-right font-medium">{S.status.ulanmagan}</th>
-              <th className="tnum px-3 py-2.5 text-right font-medium sm:pr-4">
+            <tr className="border-b border-line">
+              <th className="eyebrow sticky top-0 z-[1] bg-surface px-3 py-2.5 text-left font-medium sm:px-4">
+                {S.overview.col.region}
+              </th>
+              <th className="eyebrow sticky top-0 z-[1] bg-surface px-3 py-2.5 text-right font-medium">
+                {S.overview.col.total}
+              </th>
+              <th className="eyebrow sticky top-0 z-[1] bg-surface px-3 py-2.5 text-right font-medium">
+                {S.status.ulangan}
+              </th>
+              <th className="eyebrow sticky top-0 z-[1] bg-surface px-3 py-2.5 text-right font-medium">
+                {S.overview.col.percent}
+              </th>
+              <th className="eyebrow sticky top-0 z-[1] bg-surface px-3 py-2.5 text-right font-medium">
+                {S.status.ulanmagan}
+              </th>
+              <th className="eyebrow sticky top-0 z-[1] bg-surface px-3 py-2.5 text-right font-medium sm:pr-4">
                 {S.status.ochirilganShort}
               </th>
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.name} className="border-b border-line-soft hover:bg-paper">
+              <tr key={r.name} className="border-b border-line-soft hover:bg-surface-2">
                 <td className="px-3 py-2 font-medium sm:px-4">
                   {regionLabel(r.name, lang)}
                 </td>
                 <td className="tnum px-3 py-2 text-right text-ink-soft">{fmtInt(r.total)}</td>
                 <td className="tnum px-3 py-2 text-right text-ul">{fmtInt(r.ulangan)}</td>
-                <td
-                  className="tnum px-3 py-2 text-right font-semibold"
-                  style={{ color: rampColor(r.percent) }}
-                >
-                  {fmtPct(r.percent, 1)}
+                <td className="px-3 py-2">
+                  <span className="flex items-center justify-end gap-2">
+                    <span className="cellbar hidden w-14 shrink-0 sm:block">
+                      <i
+                        className="bg-sov"
+                        style={{ width: `${r.percent * 100}%` }}
+                      />
+                    </span>
+                    <span className="tnum font-semibold text-ink">
+                      {fmtPct(r.percent, 1)}
+                    </span>
+                  </span>
                 </td>
                 <td className={`tnum px-3 py-2 text-right ${r.ulanmagan > 0 ? "font-medium text-un" : "text-ink-faint"}`}>
                   {fmtInt(r.ulanmagan)}
@@ -105,14 +122,11 @@ export function ConnectionRegionTable({
                 </td>
               </tr>
             ))}
-            <tr className="border-t border-line bg-paper/70 font-semibold">
+            <tr className="border-t border-line bg-surface-2 font-semibold">
               <td className="px-3 py-2.5 sm:px-4">{S.units.totalRow}</td>
               <td className="tnum px-3 py-2.5 text-right">{fmtInt(totals.total)}</td>
               <td className="tnum px-3 py-2.5 text-right text-ul">{fmtInt(totals.ulangan)}</td>
-              <td
-                className="tnum px-3 py-2.5 text-right"
-                style={{ color: rampColor(totals.percent) }}
-              >
+              <td className="tnum px-3 py-2.5 text-right text-ink">
                 {fmtPct(totals.percent, 1)}
               </td>
               <td className="tnum px-3 py-2.5 text-right text-un">{fmtInt(totals.ulanmagan)}</td>

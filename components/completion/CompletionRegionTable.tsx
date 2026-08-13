@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import type { CompletionOverall, CompletionRegionStat } from "@/lib/types";
-import { fmtInt, fmtPct, toPct, rampColor } from "@/lib/format";
+import { fmtInt, fmtPct, toPct } from "@/lib/format";
 import { regionLabel } from "@/lib/regions";
 import { useS, useLang } from "@/lib/i18n/client";
 
@@ -69,52 +69,60 @@ export function CompletionRegionTable({
         </button>
       </div>
 
-      <div className="scroll-quiet overflow-x-auto">
+      <div className="scroll-quiet max-h-[60vh] overflow-auto">
         <table className="w-full border-collapse text-left text-[0.82rem]">
-          <thead>
-            <tr className="border-b border-line text-[0.7rem] uppercase tracking-wide text-ink-faint">
-              <th className="px-3 py-2.5 font-medium sm:px-4">{S.overview.col.region}</th>
-              <th className="tnum px-3 py-2.5 text-right font-medium">
+          <thead className="sticky top-0 z-10 bg-surface">
+            <tr className="border-b border-line text-[0.68rem] uppercase tracking-[0.12em] text-ink-faint">
+              <th className="px-3 py-2 font-medium sm:px-4">{S.overview.col.region}</th>
+              <th className="px-3 py-2 text-right font-medium">
                 {S.completion.col.inReport}
               </th>
-              <th className="tnum px-3 py-2.5 text-right font-medium">
+              <th className="px-3 py-2 text-right font-medium">
                 {S.completion.col.rate}
               </th>
-              <th className="tnum px-3 py-2.5 text-right font-medium sm:pr-4">
+              <th className="px-3 py-2 text-right font-medium sm:pr-4">
                 {S.completion.col.zero}
               </th>
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.name} className="border-b border-line-soft hover:bg-paper">
+              <tr key={r.name} className="border-b border-line-soft hover:bg-surface-2">
                 <td className="px-3 py-2 font-medium sm:px-4">
                   {regionLabel(r.name, lang)}
                 </td>
                 <td className="tnum px-3 py-2 text-right text-ink-soft">
                   {fmtInt(r.orgCount)}
                 </td>
-                <td
-                  className="tnum px-3 py-2 text-right font-semibold"
-                  style={{ color: rampColor(r.avg) }}
-                >
-                  {fmtPct(r.avg, 1)}
+                <td className="px-3 py-2">
+                  <div className="flex items-center justify-end gap-2">
+                    <span className="cellbar w-20 shrink-0">
+                      <i className="bg-sov" style={{ width: `${r.avg * 100}%` }} />
+                    </span>
+                    <span className="tnum w-[4.2rem] text-right font-semibold text-ink">
+                      {fmtPct(r.avg, 1)}
+                    </span>
+                  </div>
                 </td>
                 <td className={`tnum px-3 py-2 text-right sm:pr-4 ${r.zeroCount > 0 ? "font-medium text-un" : "text-ink-faint"}`}>
                   {fmtInt(r.zeroCount)}
                 </td>
               </tr>
             ))}
-            <tr className="border-t border-line bg-paper/70 font-semibold">
-              <td className="px-3 py-2.5 sm:px-4">{S.units.totalRow}</td>
-              <td className="tnum px-3 py-2.5 text-right">{fmtInt(overall.orgCount)}</td>
-              <td
-                className="tnum px-3 py-2.5 text-right"
-                style={{ color: rampColor(overall.avg) }}
-              >
-                {fmtPct(overall.avg, 1)}
+            <tr className="border-t border-line font-semibold">
+              <td className="px-3 py-2 sm:px-4">{S.units.totalRow}</td>
+              <td className="tnum px-3 py-2 text-right">{fmtInt(overall.orgCount)}</td>
+              <td className="px-3 py-2">
+                <div className="flex items-center justify-end gap-2">
+                  <span className="cellbar w-20 shrink-0">
+                    <i className="bg-sov" style={{ width: `${overall.avg * 100}%` }} />
+                  </span>
+                  <span className="tnum w-[4.2rem] text-right text-ink">
+                    {fmtPct(overall.avg, 1)}
+                  </span>
+                </div>
               </td>
-              <td className="tnum px-3 py-2.5 text-right text-un sm:pr-4">
+              <td className="tnum px-3 py-2 text-right text-un sm:pr-4">
                 {fmtInt(overall.zeroCount)}
               </td>
             </tr>

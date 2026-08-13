@@ -136,7 +136,7 @@ export default async function OverviewPage() {
 function Arrow() {
   return (
     <svg
-      className="shrink-0 text-sov transition-transform group-hover:translate-x-0.5"
+      className="shrink-0 text-sov-bright transition-transform group-hover:translate-x-0.5"
       width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden
     >
       <path d="M4 10h11m0 0-4-4m4 4-4 4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />

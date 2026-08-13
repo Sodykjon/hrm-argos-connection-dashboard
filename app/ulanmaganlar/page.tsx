@@ -19,7 +19,8 @@ export default async function UnconnectedPage() {
     <div className="mx-auto max-w-[1240px] space-y-4 px-4 py-6 sm:px-6">
       <header className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <h1 className="text-[1.3rem] font-bold tracking-tight sm:text-[1.5rem]">
+          <span className="eyebrow">{S.nav.groupRollout}</span>
+          <h1 className="mt-1 text-[1.3rem] font-bold tracking-tight sm:text-[1.5rem]">
             {S.unconnected.title}
           </h1>
           <p className="mt-1 text-[0.82rem] text-ink-soft">

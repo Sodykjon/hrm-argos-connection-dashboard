@@ -28,7 +28,7 @@ export default async function TrendPage() {
       </header>
 
       {history.length < 2 && (
-        <div className="card flex items-start gap-3 border-l-4 border-l-warn p-4 text-[0.83rem] text-ink-soft">
+        <div className="card flex items-start gap-3 border-l-2 border-l-warn p-4 text-[0.83rem] text-ink-soft">
           <svg className="mt-0.5 shrink-0 text-warn" width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden>
             <path d="M10 6.5v4M10 13.5h.01M10 2.5 1.8 16.5h16.4L10 2.5Z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
           </svg>

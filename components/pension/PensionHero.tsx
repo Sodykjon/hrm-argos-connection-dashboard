@@ -20,20 +20,20 @@ export async function PensionHero({ stat }: { stat: KadrlarStat }) {
   const m = pensionMetrics(stat);
 
   return (
-    <section className="border-live card rise overflow-hidden p-6 sm:p-8">
+    <section className="card rise p-5 sm:p-6">
       {/* row-reverse: the donut sits LEFT on desktop while the phone keeps the
           headline first — swapping DOM order would push the number below the
           fold on mobile. */}
       <div className="flex flex-col gap-8 lg:flex-row-reverse lg:items-center lg:justify-between">
         <div className="min-w-0 flex-1">
-          <span className="eyebrow text-sov">{S.pension.heroEyebrow}</span>
+          <span className="eyebrow">{S.pension.heroEyebrow}</span>
 
           <p className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <AnimatedNumber
               value={m.exposed}
-              className="text-grad-ul tnum text-[3.2rem] font-bold leading-[0.9] sm:text-[4.6rem]"
+              className="tnum text-[2.8rem] font-bold leading-[0.95] text-ink sm:text-[3.6rem]"
             />
-            <span className="max-w-[52ch] text-[1.05rem] leading-snug text-ink-soft sm:text-[1.3rem]">
+            <span className="max-w-[52ch] text-[1rem] leading-snug text-ink-soft sm:text-[1.15rem]">
               {m.oneIn > 0
                 ? S.pension.heroTail(m.oneIn, m.nearly)
                 : S.pension.heroTailPlain}
@@ -85,14 +85,14 @@ function Component({
   share: number;
 }) {
   return (
-    <div className="rounded-xl border border-line bg-paper/60 p-4">
+    <div className="rounded-lg border border-line-soft bg-surface-2 p-4">
       <div className="flex items-baseline justify-between gap-3">
         <span className="text-[0.82rem] font-medium text-ink-soft">{label}</span>
         <span className="tnum shrink-0 text-[0.82rem] font-semibold text-un">
           {fmtPct(share, 1)}
         </span>
       </div>
-      <div className="tnum mt-1.5 text-[1.75rem] font-semibold leading-none">
+      <div className="tnum mt-1.5 text-[1.6rem] font-semibold leading-none">
         {fmtInt(value)}
       </div>
       <div className="mt-1 text-[0.72rem] text-ink-faint">{hint}</div>

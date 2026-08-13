@@ -2,11 +2,16 @@
 
 import { useMemo, useState } from "react";
 import type { KadrlarStat } from "@/lib/types";
-import { riskRamp, riskT, riskColor } from "@/lib/pension-metrics";
+import { CHART_SEQ } from "@/lib/echarts";
+import { riskRamp, riskT } from "@/lib/pension-metrics";
 import { vacancyMetrics } from "@/lib/vakansiya-metrics";
 import { fmtInt, fmtPct, toPct } from "@/lib/format";
 import { isGeographicRegion, regionLabel } from "@/lib/regions";
 import { useS, useLang } from "@/lib/i18n/client";
+
+// Same sequential ramp the map uses, so the in-cell bar matches the region.
+const seqColor = (t: number) =>
+  CHART_SEQ[Math.round(t * (CHART_SEQ.length - 1))];
 
 export function VakansiyaTable({
   rows,
@@ -89,12 +94,12 @@ export function VakansiyaTable({
 
   return (
     <div className="card overflow-hidden">
-      <div className="flex flex-col gap-3 border-b border-line p-3 sm:flex-row sm:items-center sm:p-4">
+      <div className="flex flex-col gap-3 border-b border-line-soft p-4 sm:flex-row sm:items-center">
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder={S.vakansiya.search}
-          className="min-w-0 flex-1 rounded-lg border border-line bg-paper px-3.5 py-2 text-[0.85rem] outline-none focus:border-sov focus:bg-surface"
+          className="min-w-0 flex-1 rounded-lg border border-line bg-surface px-3.5 py-2 text-[0.85rem] outline-none focus:border-sov"
         />
         <button
           onClick={exportXlsx}
@@ -116,25 +121,29 @@ export function VakansiyaTable({
       <div className="scroll-quiet max-h-[70vh] overflow-auto">
         <table className="w-full border-collapse text-left text-[0.82rem]">
           <thead className="sticky top-0 z-10 bg-surface">
-            <tr className="border-y border-line text-[0.7rem] uppercase tracking-wide text-ink-faint">
-              <th className="w-10 px-3 py-2.5 font-medium">{S.vakansiya.col.n}</th>
-              <th className="px-3 py-2.5 font-medium">{S.vakansiya.col.region}</th>
-              <th className="tnum hidden px-3 py-2.5 text-right font-medium md:table-cell">
+            <tr className="border-y border-line">
+              <th className="eyebrow w-10 px-3 py-2 text-left font-medium">
+                {S.vakansiya.col.n}
+              </th>
+              <th className="eyebrow px-3 py-2 text-left font-medium">
+                {S.vakansiya.col.region}
+              </th>
+              <th className="eyebrow hidden px-3 py-2 text-right font-medium md:table-cell">
                 {S.vakansiya.col.stavka}
               </th>
-              <th className="tnum hidden px-3 py-2.5 text-right font-medium sm:table-cell">
+              <th className="eyebrow hidden px-3 py-2 text-right font-medium sm:table-cell">
                 {S.vakansiya.col.filled}
               </th>
-              <th className="tnum px-3 py-2.5 text-right font-medium">
+              <th className="eyebrow px-3 py-2 text-right font-medium">
                 {S.vakansiya.col.vacant}
               </th>
-              <th className="tnum hidden px-3 py-2.5 text-right font-medium lg:table-cell">
+              <th className="eyebrow hidden px-3 py-2 text-right font-medium lg:table-cell">
                 {S.vakansiya.col.accepted}
               </th>
-              <th className="tnum hidden px-3 py-2.5 text-right font-medium lg:table-cell">
+              <th className="eyebrow hidden px-3 py-2 text-right font-medium lg:table-cell">
                 {S.vakansiya.col.dismissed}
               </th>
-              <th className="px-3 py-2.5 font-medium">
+              <th className="eyebrow px-3 py-2 text-right font-medium">
                 <button
                   onClick={() => setDesc((v) => !v)}
                   className="inline-flex items-center gap-1 hover:text-ink"
@@ -169,7 +178,7 @@ export function VakansiyaTable({
       </div>
 
       {hasNonGeographic && (
-        <p className="border-t border-line px-4 py-3 text-[0.72rem] leading-relaxed text-ink-faint">
+        <p className="border-t border-line-soft px-4 py-3 text-[0.72rem] leading-relaxed text-ink-faint">
           {S.kadrlar.republicNote}
         </p>
       )}
@@ -190,44 +199,38 @@ function Row({
   rank: number;
   ramp: { min: number; max: number };
 }) {
-  const color = riskColor(riskT(rate, ramp));
+  const color = seqColor(riskT(rate, ramp));
   // Clamped: the ramp spans the geographic rows only, so a non-geographic row
   // above that spread would compute past 100 % and clip without saying so.
   const width = ramp.max > 0 ? Math.min(100, (rate / ramp.max) * 100) : 0;
 
   return (
-    <tr className="border-b border-line-soft align-top hover:bg-paper">
-      <td className="tnum px-3 py-2.5 text-ink-faint">{rank}</td>
-      <td className="px-3 py-2.5">
+    <tr className="border-b border-line-soft align-top hover:bg-surface-2">
+      <td className="tnum px-3 py-2 text-ink-faint">{rank}</td>
+      <td className="px-3 py-2">
         <div className="max-w-[38ch] font-medium leading-snug">{name}</div>
       </td>
-      <td className="tnum hidden px-3 py-2.5 text-right text-ink-soft md:table-cell">
+      <td className="tnum hidden px-3 py-2 text-right text-ink-soft md:table-cell">
         {fmtInt(stat.stavka)}
       </td>
-      <td className="tnum hidden px-3 py-2.5 text-right text-ink-soft sm:table-cell">
+      <td className="tnum hidden px-3 py-2 text-right text-ink-soft sm:table-cell">
         {fmtInt(stat.total)}
       </td>
-      <td className="tnum px-3 py-2.5 text-right font-medium">
+      <td className="tnum px-3 py-2 text-right font-medium">
         {fmtInt(stat.vacant)}
       </td>
-      <td className="tnum hidden px-3 py-2.5 text-right text-ink-soft lg:table-cell">
+      <td className="tnum hidden px-3 py-2 text-right text-ink-soft lg:table-cell">
         {fmtInt(stat.accepted)}
       </td>
-      <td className="tnum hidden px-3 py-2.5 text-right text-ink-soft lg:table-cell">
+      <td className="tnum hidden px-3 py-2 text-right text-ink-soft lg:table-cell">
         {fmtInt(stat.dismissed)}
       </td>
-      <td className="px-3 py-2.5">
-        <div className="flex items-center gap-2">
-          <span className="h-1.5 w-16 overflow-hidden rounded-full bg-line-soft">
-            <span
-              className="block h-full rounded-full"
-              style={{ width: `${width}%`, background: color }}
-            />
+      <td className="px-3 py-2">
+        <div className="flex items-center justify-end gap-2">
+          <span className="cellbar w-16 shrink-0">
+            <i style={{ width: `${width}%`, background: color }} />
           </span>
-          <span
-            className="tnum shrink-0 text-[0.82rem] font-semibold"
-            style={{ color }}
-          >
+          <span className="tnum shrink-0 text-[0.82rem] font-semibold text-ink">
             {fmtPct(rate, 1)}
           </span>
         </div>

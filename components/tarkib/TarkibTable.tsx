@@ -95,34 +95,38 @@ export function TarkibTable({
       <div className="scroll-quiet overflow-auto">
         <table className="w-full border-collapse text-left text-[0.82rem]">
           <thead className="sticky top-0 z-10 bg-surface">
-            <tr className="border-y border-line text-[0.7rem] uppercase tracking-wide text-ink-faint">
-              <th className="w-10 px-3 py-2.5 font-medium">{S.tarkib.col.n}</th>
-              <th className="px-3 py-2.5 font-medium">{S.tarkib.col.region}</th>
-              <th className="tnum hidden px-3 py-2.5 text-right font-medium sm:table-cell">
+            <tr className="border-y border-line">
+              <th className="eyebrow w-10 px-3 py-2 text-left font-medium">
+                {S.tarkib.col.n}
+              </th>
+              <th className="eyebrow px-3 py-2 text-left font-medium">
+                {S.tarkib.col.region}
+              </th>
+              <th className="eyebrow hidden px-3 py-2 text-right font-medium sm:table-cell">
                 {S.tarkib.col.shtat}
               </th>
-              <th className="tnum hidden px-3 py-2.5 text-right font-medium lg:table-cell">
+              <th className="eyebrow hidden px-3 py-2 text-right font-medium lg:table-cell">
                 {S.tarkib.col.vak}
               </th>
-              <th className="tnum hidden px-3 py-2.5 text-right font-medium sm:table-cell">
+              <th className="eyebrow hidden px-3 py-2 text-right font-medium sm:table-cell">
                 {S.tarkib.col.jismoniy}
               </th>
-              <th className="tnum hidden px-3 py-2.5 text-right font-medium md:table-cell">
+              <th className="eyebrow hidden px-3 py-2 text-right font-medium md:table-cell">
                 {S.tarkib.col.taminl}
               </th>
-              <th className="px-3 py-2.5 font-medium">
+              <th className="eyebrow px-3 py-2 text-left font-medium">
                 <button
                   onClick={() => setAsc((v) => !v)}
-                  className="inline-flex items-center gap-1 hover:text-ink"
+                  className="inline-flex items-center gap-1 uppercase hover:text-ink"
                 >
                   {S.tarkib.col.vrach}
                   <span className="text-[0.9em]">{asc ? "↑" : "↓"}</span>
                 </button>
               </th>
-              <th className="tnum hidden px-3 py-2.5 text-right font-medium md:table-cell">
+              <th className="eyebrow hidden px-3 py-2 text-right font-medium md:table-cell">
                 {S.tarkib.col.r5}
               </th>
-              <th className="tnum hidden px-3 py-2.5 text-right font-medium lg:table-cell">
+              <th className="eyebrow hidden px-3 py-2 text-right font-medium lg:table-cell">
                 {S.tarkib.col.sof}
               </th>
             </tr>
@@ -136,50 +140,44 @@ export function TarkibTable({
               return (
                 <tr
                   key={r.name}
-                  className="border-b border-line-soft align-top hover:bg-paper"
+                  className="border-b border-line-soft align-top hover:bg-surface-2"
                 >
-                  <td className="tnum px-3 py-2.5 text-ink-faint">{i + 1}</td>
-                  <td className="px-3 py-2.5">
+                  <td className="tnum px-3 py-2 text-ink-faint">{i + 1}</td>
+                  <td className="px-3 py-2">
                     <Link
                       href={`/tarkib/${regionSlug(r.name)}`}
-                      className="font-medium leading-snug text-sov hover:text-sov-deep"
+                      className="font-medium leading-snug text-sov-bright hover:text-sov"
                     >
                       {regionLabel(r.name, lang)}
                     </Link>
                   </td>
-                  <td className="tnum hidden px-3 py-2.5 text-right text-ink-soft sm:table-cell">
+                  <td className="tnum hidden px-3 py-2 text-right text-ink-soft sm:table-cell">
                     {fmtInt(r.region.shtat)}
                   </td>
-                  <td className="tnum hidden px-3 py-2.5 text-right text-ink-soft lg:table-cell">
+                  <td className="tnum hidden px-3 py-2 text-right text-ink-soft lg:table-cell">
                     {fmtPct(vakShare(r.region), 1)}
                   </td>
-                  <td className="tnum hidden px-3 py-2.5 text-right text-ink-soft sm:table-cell">
+                  <td className="tnum hidden px-3 py-2 text-right text-ink-soft sm:table-cell">
                     {fmtInt(r.region.jismoniy)}
                   </td>
-                  <td className="tnum hidden px-3 py-2.5 text-right text-ink-soft md:table-cell">
+                  <td className="tnum hidden px-3 py-2 text-right text-ink-soft md:table-cell">
                     {fmtPct(taminlShare(r.region), 1)}
                   </td>
-                  <td className="px-3 py-2.5">
+                  <td className="px-3 py-2">
                     <div className="flex items-center gap-2">
-                      <span className="h-1.5 w-16 overflow-hidden rounded-full bg-line-soft">
-                        <span
-                          className="block h-full rounded-full"
-                          style={{ width: `${width}%`, background: color }}
-                        />
+                      <span className="cellbar block w-16 shrink-0">
+                        <i style={{ width: `${width}%`, background: color }} />
                       </span>
-                      <span
-                        className="tnum shrink-0 text-[0.82rem] font-semibold"
-                        style={{ color }}
-                      >
+                      <span className="tnum shrink-0 text-[0.82rem] font-semibold">
                         {fmtPct(r.vrach, 1)}
                       </span>
                     </div>
                   </td>
-                  <td className="tnum hidden px-3 py-2.5 text-right text-ink-soft md:table-cell">
+                  <td className="tnum hidden px-3 py-2 text-right text-ink-soft md:table-cell">
                     {fmtPct(r.r5, 1)}
                   </td>
                   <td
-                    className={`tnum hidden px-3 py-2.5 text-right lg:table-cell ${
+                    className={`tnum hidden px-3 py-2 text-right lg:table-cell ${
                       sof < 0 ? "text-un" : "text-ink-soft"
                     }`}
                   >
@@ -189,28 +187,28 @@ export function TarkibTable({
               );
             })}
 
-            <tr className="border-t border-line bg-paper font-semibold">
-              <td className="px-3 py-2.5" />
-              <td className="px-3 py-2.5">{S.tarkib.totalRow}</td>
-              <td className="tnum hidden px-3 py-2.5 text-right sm:table-cell">
+            <tr className="border-t border-line font-semibold">
+              <td className="px-3 py-2" />
+              <td className="px-3 py-2">{S.tarkib.totalRow}</td>
+              <td className="tnum hidden px-3 py-2 text-right sm:table-cell">
                 {fmtInt(national.shtat)}
               </td>
-              <td className="tnum hidden px-3 py-2.5 text-right lg:table-cell">
+              <td className="tnum hidden px-3 py-2 text-right lg:table-cell">
                 {fmtPct(vakShare(national), 1)}
               </td>
-              <td className="tnum hidden px-3 py-2.5 text-right sm:table-cell">
+              <td className="tnum hidden px-3 py-2 text-right sm:table-cell">
                 {fmtInt(national.jismoniy)}
               </td>
-              <td className="tnum hidden px-3 py-2.5 text-right md:table-cell">
+              <td className="tnum hidden px-3 py-2 text-right md:table-cell">
                 {fmtPct(taminlShare(national), 1)}
               </td>
-              <td className="tnum px-3 py-2.5">
+              <td className="tnum px-3 py-2">
                 {fmtPct(vrachTaminlShare(national), 1)}
               </td>
-              <td className="tnum hidden px-3 py-2.5 text-right md:table-cell">
+              <td className="tnum hidden px-3 py-2 text-right md:table-cell">
                 {fmtPct(risk5Share(national), 1)}
               </td>
-              <td className="tnum hidden px-3 py-2.5 text-right lg:table-cell">
+              <td className="tnum hidden px-3 py-2 text-right lg:table-cell">
                 {natSof < 0 ? `−${fmtInt(-natSof)}` : `+${fmtInt(natSof)}`}
               </td>
             </tr>

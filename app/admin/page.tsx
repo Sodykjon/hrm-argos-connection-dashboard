@@ -299,12 +299,12 @@ export default function AdminPage() {
               <div className="mb-3 flex items-center justify-between">
                 <span className="eyebrow">{S.admin.preview}</span>
                 {parsed?.check.ok ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-ul-soft px-2.5 py-1 text-[0.72rem] font-medium text-ul">
+                  <span className="inline-flex items-center gap-1.5 rounded-md bg-ul-soft px-2.5 py-1 text-[0.72rem] font-medium text-ink">
                     <span className="h-1.5 w-1.5 rounded-full bg-ul" />
                     {S.admin.validated}
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-un-soft px-2.5 py-1 text-[0.72rem] font-medium text-un">
+                  <span className="inline-flex items-center gap-1.5 rounded-md bg-un-soft px-2.5 py-1 text-[0.72rem] font-medium text-ink">
                     <span className="h-1.5 w-1.5 rounded-full bg-un" />
                     {S.admin.mismatch}
                   </span>
@@ -330,7 +330,7 @@ export default function AdminPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={S.admin.passwordPh}
-                className="w-full rounded-lg border border-line bg-paper px-3.5 py-2.5 text-[0.9rem] outline-none focus:border-sov focus:bg-surface"
+                className="w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-[0.9rem] outline-none focus:border-sov"
               />
             </label>
 
@@ -357,7 +357,7 @@ export default function AdminPage() {
           <span className="eyebrow">{S.admin.history}</span>
           <ul className="mt-3 divide-y divide-line-soft">
             {[...history].reverse().map((h, i) => (
-              <li key={i} className="flex items-center justify-between gap-3 py-2.5 text-[0.82rem]">
+              <li key={i} className="flex items-center justify-between gap-3 py-2 text-[0.82rem]">
                 <span className="tnum font-medium">{fmtDate(h.date)}</span>
                 <span className="tnum text-ink-soft">
                   {fmtPct(h.totals.percent, 1)} · {fmtInt(h.totals.ulangan)}/{fmtInt(h.totals.total)}
@@ -439,7 +439,7 @@ export default function AdminPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={S.admin.passwordPh}
-                  className="w-full rounded-lg border border-line bg-paper px-3.5 py-2.5 text-[0.9rem] outline-none focus:border-sov focus:bg-surface"
+                  className="w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-[0.9rem] outline-none focus:border-sov"
                 />
               </label>
 
@@ -465,7 +465,7 @@ export default function AdminPage() {
             <span className="eyebrow">{S.admin.compHistory}</span>
             <ul className="mt-3 divide-y divide-line-soft">
               {[...compHistory].reverse().map((h, i) => (
-                <li key={i} className="flex items-center justify-between gap-3 py-2.5 text-[0.82rem]">
+                <li key={i} className="flex items-center justify-between gap-3 py-2 text-[0.82rem]">
                   <span className="tnum font-medium">{fmtDate(h.date)}</span>
                   <span className="tnum text-ink-soft">
                     {fmtPct(h.overall.avg, 1)} · {fmtInt(h.overall.orgCount)} {S.units.org}
@@ -556,7 +556,7 @@ export default function AdminPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={S.admin.passwordPh}
-                  className="w-full rounded-lg border border-line bg-paper px-3.5 py-2.5 text-[0.9rem] outline-none focus:border-sov focus:bg-surface"
+                  className="w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-[0.9rem] outline-none focus:border-sov"
                 />
               </label>
 
@@ -582,7 +582,7 @@ export default function AdminPage() {
             <span className="eyebrow">{S.admin.penHistory}</span>
             <ul className="mt-3 divide-y divide-line-soft">
               {[...penHistory].reverse().map((h, i) => (
-                <li key={i} className="flex items-center justify-between gap-3 py-2.5 text-[0.82rem]">
+                <li key={i} className="flex items-center justify-between gap-3 py-2 text-[0.82rem]">
                   <span className="tnum font-medium">{fmtDate(h.date)}</span>
                   <span className="tnum text-ink-soft">
                     {fmtInt(h.overall.pensionWorking)} / {fmtInt(h.overall.total)}
@@ -615,7 +615,7 @@ function FileCard({
 }) {
   const S = useS();
   return (
-    <label className="card flex cursor-pointer flex-col gap-2 p-4 transition-colors hover:border-sov/50">
+    <label className="card card-link flex cursor-pointer flex-col gap-2 p-4">
       <div className="flex items-start justify-between gap-2">
         <span className="text-[0.85rem] font-semibold">
           {label}

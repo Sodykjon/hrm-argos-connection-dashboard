@@ -11,30 +11,37 @@ import { getS } from "@/lib/i18n/server";
 export async function DistrictTable({ districts }: { districts: TarkibDistrict[] }) {
   const S = await getS();
   const rows = [...districts].sort((a, b) => a.vrachTaminl - b.vrachTaminl);
+  const maxVt = Math.max(...rows.map((d) => d.vrachTaminl), 1);
   return (
     <div className="scroll-quiet overflow-x-auto">
       <table className="w-full border-collapse text-left text-[0.78rem]">
-        <thead>
-          <tr className="border-y border-line text-[0.66rem] uppercase tracking-wide text-ink-faint">
-            <th className="px-2 py-2 font-medium">{S.tarkib.distCol.name}</th>
-            <th className="tnum px-2 py-2 text-right font-medium">{S.tarkib.distCol.shtat}</th>
-            <th className="tnum hidden px-2 py-2 text-right font-medium md:table-cell">
+        <thead className="sticky top-0 z-10 bg-surface">
+          <tr className="border-y border-line">
+            <th className="eyebrow px-2 py-2 text-left font-medium">
+              {S.tarkib.distCol.name}
+            </th>
+            <th className="eyebrow px-2 py-2 text-right font-medium">
+              {S.tarkib.distCol.shtat}
+            </th>
+            <th className="eyebrow hidden px-2 py-2 text-right font-medium md:table-cell">
               {S.tarkib.distCol.vak}
             </th>
-            <th className="tnum px-2 py-2 text-right font-medium">
+            <th className="eyebrow px-2 py-2 text-right font-medium">
               {S.tarkib.distCol.jismoniy}
             </th>
-            <th className="tnum hidden px-2 py-2 text-right font-medium sm:table-cell">
+            <th className="eyebrow hidden px-2 py-2 text-right font-medium sm:table-cell">
               {S.tarkib.distCol.taminl}
             </th>
-            <th className="tnum px-2 py-2 text-right font-medium">{S.tarkib.distCol.vrach}</th>
-            <th className="tnum hidden px-2 py-2 text-right font-medium md:table-cell">
+            <th className="eyebrow px-2 py-2 text-right font-medium">
+              {S.tarkib.distCol.vrach}
+            </th>
+            <th className="eyebrow hidden px-2 py-2 text-right font-medium md:table-cell">
               {S.tarkib.distCol.pens}
             </th>
-            <th className="tnum hidden px-2 py-2 text-right font-medium lg:table-cell">
+            <th className="eyebrow hidden px-2 py-2 text-right font-medium lg:table-cell">
               {S.tarkib.distCol.r5}
             </th>
-            <th className="tnum hidden px-2 py-2 text-right font-medium lg:table-cell">
+            <th className="eyebrow hidden px-2 py-2 text-right font-medium lg:table-cell">
               {S.tarkib.distCol.sof}
             </th>
           </tr>
@@ -43,7 +50,7 @@ export async function DistrictTable({ districts }: { districts: TarkibDistrict[]
           {rows.map((d) => {
             const vt = d.vrachTaminl;
             return (
-              <tr key={d.name} className="border-b border-line-soft hover:bg-paper">
+              <tr key={d.name} className="border-b border-line-soft hover:bg-surface-2">
                 <td className="px-2 py-2 font-medium leading-snug">{d.name}</td>
                 <td className="tnum px-2 py-2 text-right text-ink-soft">
                   {fmtInt(d.shtat)}
@@ -57,12 +64,24 @@ export async function DistrictTable({ districts }: { districts: TarkibDistrict[]
                 <td className="tnum hidden px-2 py-2 text-right text-ink-soft sm:table-cell">
                   {fmtPct(taminlShare(d), 1)}
                 </td>
-                <td
-                  className={`tnum px-2 py-2 text-right font-semibold ${
-                    vt < 60 ? "text-un" : vt < 85 ? "text-warn" : "text-ul"
-                  }`}
-                >
-                  {vt.toFixed(1).replace(".", ",")}%
+                <td className="px-2 py-2">
+                  <div className="flex items-center justify-end gap-2">
+                    <span className="cellbar hidden w-12 shrink-0 sm:block">
+                      <i
+                        style={{
+                          width: `${Math.min(100, (vt / maxVt) * 100)}%`,
+                          background: "var(--color-sov)",
+                        }}
+                      />
+                    </span>
+                    <span
+                      className={`tnum font-semibold ${
+                        vt < 60 ? "text-un" : vt < 85 ? "text-warn" : "text-ink"
+                      }`}
+                    >
+                      {vt.toFixed(1).replace(".", ",")}%
+                    </span>
+                  </div>
                 </td>
                 <td className="tnum hidden px-2 py-2 text-right text-ink-soft md:table-cell">
                   {fmtInt(d.pens)}

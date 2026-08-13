@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { KadrlarStat } from "@/lib/types";
-import { PensionMap } from "./PensionMap";
-import { pensionMetrics, riskRamp, riskT, riskColor } from "@/lib/pension-metrics";
+import { PensionMap, seqColor } from "./PensionMap";
+import { pensionMetrics, riskRamp, riskT } from "@/lib/pension-metrics";
 import { isGeographicRegion, regionSlug, regionLabel } from "@/lib/regions";
 import { fmtInt, fmtPct } from "@/lib/format";
 import { useS, useLang } from "@/lib/i18n/client";
@@ -43,8 +43,8 @@ export function PensionBoard({ regions }: { regions: KadrlarStat[] }) {
   return (
     <div className="card overflow-hidden">
       <div className="grid gap-0 lg:grid-cols-12">
-        <div className="border-b border-line p-3 sm:p-4 lg:col-span-7 lg:border-b-0 lg:border-r">
-          <div className="mb-1 flex items-baseline justify-between px-1">
+        <div className="border-b border-line-soft p-4 lg:col-span-7 lg:border-b-0 lg:border-r">
+          <div className="panel-head px-1">
             <h2 className="text-[0.95rem] font-semibold">{S.pension.mapTitle}</h2>
             <span className="hidden text-[0.72rem] text-ink-faint sm:block">
               {S.pension.mapHint}
@@ -63,31 +63,33 @@ export function PensionBoard({ regions }: { regions: KadrlarStat[] }) {
           </p>
         </div>
 
-        <div className="p-3 sm:p-4 lg:col-span-5">
-          <div className="mb-2 flex items-baseline justify-between px-1">
+        <div className="p-4 lg:col-span-5">
+          <div className="panel-head px-1">
             <h2 className="text-[0.95rem] font-semibold">
               {S.pension.rankingTitle}
             </h2>
             <span className="eyebrow">{S.pension.rankingHint}</span>
           </div>
-          <ol className="scroll-quiet flex max-h-[420px] flex-col gap-0.5 overflow-y-auto pr-1">
+          <ol className="scroll-quiet flex max-h-[420px] flex-col overflow-y-auto pr-1">
             {ranked.map(({ stat, m }, i) => {
               const isActive = active === stat.name;
-              const color = riskColor(riskT(m.exposedShare, ramp));
+              // Bar fill matches the map's sequential ramp exactly, so hovering
+              // a row lights the same tone on the map.
+              const color = seqColor(riskT(m.exposedShare, ramp));
               // Bars are scaled to the worst region, not to 100% -- at ~14%
               // every bar would otherwise be a stub.
               const width =
                 ramp.max > 0 ? (m.exposedShare / ramp.max) * 100 : 0;
               return (
-                <li key={stat.name}>
+                <li key={stat.name} className="border-b border-line-soft last:border-b-0">
                   <Link
                     href={`/pensiya/${regionSlug(stat.name)}`}
                     onMouseEnter={() => setActive(stat.name)}
                     onMouseLeave={() => setActive(null)}
                     onFocus={() => setActive(stat.name)}
                     onBlur={() => setActive(null)}
-                    className={`flex items-center gap-3 rounded-lg px-2 py-1.5 transition-colors ${
-                      isActive ? "bg-paper" : "hover:bg-paper"
+                    className={`flex items-center gap-3 px-2 py-2 transition-colors ${
+                      isActive ? "bg-surface-2" : "hover:bg-surface-2"
                     }`}
                   >
                     <span className="tnum grid h-6 w-6 shrink-0 place-items-center rounded-md bg-line-soft text-[0.72rem] font-semibold text-ink-soft">
@@ -98,19 +100,13 @@ export function PensionBoard({ regions }: { regions: KadrlarStat[] }) {
                         <span className="truncate text-[0.83rem] font-medium">
                           {regionLabel(stat.name, lang)}
                         </span>
-                        <span
-                          className="tnum shrink-0 text-[0.83rem] font-semibold"
-                          style={{ color }}
-                        >
+                        <span className="tnum shrink-0 text-[0.83rem] font-semibold text-ink">
                           {fmtPct(m.exposedShare, 1)}
                         </span>
                       </span>
                       <span className="mt-1 flex items-center gap-2">
-                        <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-line-soft">
-                          <span
-                            className="block h-full rounded-full"
-                            style={{ width: `${width}%`, background: color }}
-                          />
+                        <span className="cellbar flex-1">
+                          <i style={{ width: `${width}%`, background: color }} />
                         </span>
                         <span className="tnum shrink-0 text-[0.66rem] text-ink-faint">
                           {fmtInt(m.exposed)} {S.pension.peopleUnit}

@@ -2,8 +2,8 @@ import { fmtInt, fmtPct } from "@/lib/format";
 
 /**
  * A compact horizontal bar list for the age / tenure / qualification bands.
- * Widths are relative to the largest band, values printed beside each bar —
- * the same convention as the ranking lists, so nothing needs a tooltip.
+ * Thin flat bars, widths relative to the largest band, value + share printed
+ * at the bar end — nothing needs a tooltip or a legend.
  */
 export function BandBars({
   title,
@@ -27,12 +27,12 @@ export function BandBars({
           const v = values[i] ?? 0;
           return (
             <div key={label} className="flex items-center gap-2">
-              <span className="w-[7.5rem] shrink-0 truncate text-[0.74rem] text-ink-soft">
+              <span className="w-[7.5rem] shrink-0 text-[0.74rem] leading-tight text-ink-soft">
                 {label}
               </span>
-              <span className="h-2 flex-1 overflow-hidden rounded-full bg-line-soft">
+              <span className="h-1 flex-1 overflow-hidden rounded-[3px] bg-line-soft">
                 <span
-                  className="block h-full rounded-full"
+                  className="block h-full rounded-r-[3px]"
                   style={{ width: `${(v / max) * 100}%`, background: color }}
                 />
               </span>

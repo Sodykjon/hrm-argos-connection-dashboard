@@ -3,11 +3,16 @@
 import { useMemo, useState } from "react";
 import type { KadrlarStat } from "@/lib/types";
 import { VakansiyaMap } from "./VakansiyaMap";
-import { riskRamp, riskT, riskColor } from "@/lib/pension-metrics";
+import { CHART_SEQ } from "@/lib/echarts";
+import { riskRamp, riskT } from "@/lib/pension-metrics";
 import { vacancyMetrics } from "@/lib/vakansiya-metrics";
 import { isGeographicRegion, regionLabel } from "@/lib/regions";
 import { fmtInt, fmtPct } from "@/lib/format";
 import { useS, useLang } from "@/lib/i18n/client";
+
+// Same sequential ramp the map uses, so a bar and its region always match.
+const seqColor = (t: number) =>
+  CHART_SEQ[Math.round(t * (CHART_SEQ.length - 1))];
 
 export function VakansiyaBoard({ regions }: { regions: KadrlarStat[] }) {
   const S = useS();
@@ -40,7 +45,7 @@ export function VakansiyaBoard({ regions }: { regions: KadrlarStat[] }) {
   return (
     <div className="card overflow-hidden">
       <div className="grid gap-0 lg:grid-cols-12">
-        <div className="border-b border-line p-3 sm:p-4 lg:col-span-7 lg:border-b-0 lg:border-r">
+        <div className="border-b border-line-soft p-4 lg:col-span-7 lg:border-b-0 lg:border-r">
           <div className="mb-1 flex items-baseline justify-between px-1">
             <h2 className="text-[0.95rem] font-semibold">{S.vakansiya.mapTitle}</h2>
             <span className="hidden text-[0.72rem] text-ink-faint sm:block">
@@ -59,7 +64,7 @@ export function VakansiyaBoard({ regions }: { regions: KadrlarStat[] }) {
           </p>
         </div>
 
-        <div className="p-3 sm:p-4 lg:col-span-5">
+        <div className="p-4 lg:col-span-5">
           <div className="mb-2 flex items-baseline justify-between px-1">
             <h2 className="text-[0.95rem] font-semibold">
               {S.vakansiya.rankingTitle}
@@ -69,7 +74,7 @@ export function VakansiyaBoard({ regions }: { regions: KadrlarStat[] }) {
           <ol className="scroll-quiet flex max-h-[420px] flex-col gap-0.5 overflow-y-auto pr-1">
             {ranked.map(({ stat, m }, i) => {
               const isActive = active === stat.name;
-              const color = riskColor(riskT(m.rate, ramp));
+              const color = seqColor(riskT(m.rate, ramp));
               // Bars are scaled to the worst region, not to 100% -- at ~14%
               // every bar would otherwise be a stub.
               const width =
@@ -82,7 +87,7 @@ export function VakansiyaBoard({ regions }: { regions: KadrlarStat[] }) {
                     onMouseEnter={() => setActive(stat.name)}
                     onMouseLeave={() => setActive(null)}
                     className={`flex items-center gap-3 rounded-lg px-2 py-1.5 transition-colors ${
-                      isActive ? "bg-paper" : ""
+                      isActive ? "bg-surface-2" : ""
                     }`}
                   >
                     <span className="tnum grid h-6 w-6 shrink-0 place-items-center rounded-md bg-line-soft text-[0.72rem] font-semibold text-ink-soft">
@@ -93,19 +98,13 @@ export function VakansiyaBoard({ regions }: { regions: KadrlarStat[] }) {
                         <span className="truncate text-[0.83rem] font-medium">
                           {regionLabel(stat.name, lang)}
                         </span>
-                        <span
-                          className="tnum shrink-0 text-[0.83rem] font-semibold"
-                          style={{ color }}
-                        >
+                        <span className="tnum shrink-0 text-[0.83rem] font-semibold text-ink">
                           {fmtPct(m.rate, 1)}
                         </span>
                       </span>
                       <span className="mt-1 flex items-center gap-2">
-                        <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-line-soft">
-                          <span
-                            className="block h-full rounded-full"
-                            style={{ width: `${width}%`, background: color }}
-                          />
+                        <span className="cellbar flex-1">
+                          <i style={{ width: `${width}%`, background: color }} />
                         </span>
                         <span className="tnum shrink-0 text-[0.66rem] text-ink-faint">
                           {fmtInt(m.vacant)}

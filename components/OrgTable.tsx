@@ -79,12 +79,12 @@ export function OrgTable({
   return (
     <div className="card overflow-hidden">
       {/* controls */}
-      <div className="flex flex-col gap-3 border-b border-line p-3 sm:flex-row sm:items-center sm:p-4">
+      <div className="flex flex-col gap-3 border-b border-line-soft p-4 sm:flex-row sm:items-center">
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder={S.unconnected.search}
-          className="min-w-0 flex-1 rounded-lg border border-line bg-paper px-3.5 py-2 text-[0.85rem] outline-none focus:border-sov focus:bg-surface"
+          className="min-w-0 flex-1 rounded-lg border border-line bg-surface px-3.5 py-2 text-[0.85rem] outline-none focus:border-sov"
         />
         {regions && regions.length > 0 && (
           <select
@@ -133,23 +133,31 @@ export function OrgTable({
       <div className="scroll-quiet max-h-[70vh] overflow-auto">
         <table className="w-full border-collapse text-left text-[0.82rem]">
           <thead className="sticky top-0 z-10 bg-surface">
-            <tr className="border-y border-line text-[0.7rem] uppercase tracking-wide text-ink-faint">
-              <th className="w-10 px-3 py-2.5 font-medium">{S.unconnected.col.n}</th>
-              <th className="px-3 py-2.5 font-medium">{S.unconnected.col.name}</th>
+            <tr className="border-y border-line">
+              <th className="eyebrow w-10 px-3 py-2 text-left font-medium">
+                {S.unconnected.col.n}
+              </th>
+              <th className="eyebrow px-3 py-2 text-left font-medium">
+                {S.unconnected.col.name}
+              </th>
               {regions && (
-                <th className="hidden px-3 py-2.5 font-medium md:table-cell">
+                <th className="eyebrow hidden px-3 py-2 text-left font-medium md:table-cell">
                   {S.unconnected.col.region}
                 </th>
               )}
-              <th className="px-3 py-2.5 font-medium">{S.unconnected.col.stir}</th>
-              <th className="hidden px-3 py-2.5 font-medium lg:table-cell">
+              <th className="eyebrow px-3 py-2 text-left font-medium">
+                {S.unconnected.col.stir}
+              </th>
+              <th className="eyebrow hidden px-3 py-2 text-left font-medium lg:table-cell">
                 {S.unconnected.col.rahbar}
               </th>
-              <th className="hidden px-3 py-2.5 font-medium sm:table-cell">
+              <th className="eyebrow hidden px-3 py-2 text-left font-medium sm:table-cell">
                 {S.unconnected.col.tel}
               </th>
               {showStatus && (
-                <th className="px-3 py-2.5 font-medium">{S.unconnected.col.status}</th>
+                <th className="eyebrow px-3 py-2 text-left font-medium">
+                  {S.unconnected.col.status}
+                </th>
               )}
             </tr>
           </thead>
@@ -159,10 +167,10 @@ export function OrgTable({
               return (
                 <tr
                   key={`${o.stir}-${i}`}
-                  className="border-b border-line-soft align-top hover:bg-paper"
+                  className="border-b border-line-soft align-top hover:bg-surface-2"
                 >
-                  <td className="tnum px-3 py-2.5 text-ink-faint">{i + 1}</td>
-                  <td className="px-3 py-2.5">
+                  <td className="tnum px-3 py-2 text-ink-faint">{i + 1}</td>
+                  <td className="px-3 py-2">
                     <div className="max-w-[34ch] font-medium leading-snug sm:max-w-[48ch]">
                       {o.name}
                     </div>
@@ -173,23 +181,23 @@ export function OrgTable({
                     )}
                   </td>
                   {regions && (
-                    <td className="hidden px-3 py-2.5 text-ink-soft md:table-cell">
+                    <td className="hidden px-3 py-2 text-ink-soft md:table-cell">
                       {regionLabel(o.region, lang)}
                     </td>
                   )}
-                  <td className="tnum px-3 py-2.5 text-ink-soft">{o.stir}</td>
-                  <td className="hidden px-3 py-2.5 text-ink-soft lg:table-cell">
+                  <td className="tnum px-3 py-2 text-ink-soft">{o.stir}</td>
+                  <td className="hidden px-3 py-2 text-ink-soft lg:table-cell">
                     {r?.rahbar || (
                       <span className="text-ink-faint/70">{S.unconnected.noContact}</span>
                     )}
                   </td>
-                  <td className="tnum hidden px-3 py-2.5 text-ink-soft sm:table-cell">
+                  <td className="tnum hidden px-3 py-2 text-ink-soft sm:table-cell">
                     {r?.tel || (
                       <span className="text-ink-faint/70">{S.unconnected.noContact}</span>
                     )}
                   </td>
                   {showStatus && (
-                    <td className="px-3 py-2.5">
+                    <td className="px-3 py-2">
                       <StatusPill status={o.status} />
                     </td>
                   )}

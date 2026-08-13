@@ -7,7 +7,6 @@ import { TarkibTable } from "@/components/tarkib/TarkibTable";
 import { CompositionPanel } from "@/components/tarkib/CompositionPanel";
 import { GapsTable } from "@/components/tarkib/GapsTable";
 import { StatTile } from "@/components/StatTile";
-import { Reveal, RevealGroup, RevealItem } from "@/components/motion/Reveal";
 import { fmtDate } from "@/lib/format";
 import { getS } from "@/lib/i18n/server";
 
@@ -26,7 +25,7 @@ export default async function TarkibPage() {
   );
 
   return (
-    <div className="mx-auto max-w-[1240px] space-y-5 px-4 py-6 sm:px-6">
+    <div className="rise mx-auto max-w-[1280px] space-y-5 px-4 py-6 sm:px-6">
       <header className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
           <h1 className="text-[1.3rem] font-bold tracking-tight sm:text-[1.5rem]">
@@ -39,53 +38,41 @@ export default async function TarkibPage() {
         </p>
       </header>
 
-      <Reveal>
-        <TarkibHero region={nat} />
-      </Reveal>
+      <TarkibHero region={nat} />
 
       <p className="px-1 text-[0.72rem] leading-relaxed text-ink-faint">
         {S.tarkib.sourceNote(fmtDate(TARKIB.date))}
       </p>
 
-      <RevealGroup className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <RevealItem className="h-full">
-          <StatTile
-            label={S.tarkib.shtat}
-            value={nat.shtat}
-            accent="sov"
-            hint={S.tarkib.shtatHint}
-          />
-        </RevealItem>
-        <RevealItem className="h-full">
-          <StatTile
-            label={S.tarkib.jismoniy}
-            value={nat.jismoniy}
-            accent="ul"
-            hint={S.tarkib.jismoniyHint}
-          />
-        </RevealItem>
-        <RevealItem className="h-full">
-          <StatTile
-            label={S.tarkib.pensTile}
-            value={nat.pens}
-            accent="och"
-            shareOfTotal={nat.jismoniy > 0 ? nat.pens / nat.jismoniy : undefined}
-          />
-        </RevealItem>
-        <RevealItem className="h-full">
-          <StatTile
-            label={S.tarkib.riskTile}
-            value={nat.pens + nat.yaqin}
-            accent="un"
-            shareOfTotal={nat.jismoniy > 0 ? risk5Share(nat) : undefined}
-            hint={S.tarkib.riskTileHint}
-          />
-        </RevealItem>
-      </RevealGroup>
+      <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <StatTile
+          label={S.tarkib.shtat}
+          value={nat.shtat}
+          accent="sov"
+          hint={S.tarkib.shtatHint}
+        />
+        <StatTile
+          label={S.tarkib.jismoniy}
+          value={nat.jismoniy}
+          accent="ul"
+          hint={S.tarkib.jismoniyHint}
+        />
+        <StatTile
+          label={S.tarkib.pensTile}
+          value={nat.pens}
+          accent="och"
+          shareOfTotal={nat.jismoniy > 0 ? nat.pens / nat.jismoniy : undefined}
+        />
+        <StatTile
+          label={S.tarkib.riskTile}
+          value={nat.pens + nat.yaqin}
+          accent="un"
+          shareOfTotal={nat.jismoniy > 0 ? risk5Share(nat) : undefined}
+          hint={S.tarkib.riskTileHint}
+        />
+      </section>
 
-      <Reveal>
-        <TarkibBoard regions={regions} />
-      </Reveal>
+      <TarkibBoard regions={regions} />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="card p-4 sm:p-5">
@@ -103,7 +90,7 @@ export default async function TarkibPage() {
             </div>
             <Link
               href="/tarkib/mutaxassislik"
-              className="inline-flex items-center gap-1.5 rounded-full bg-sov px-3.5 py-1.5 text-[0.78rem] font-semibold text-white transition-colors hover:bg-sov-deep"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-sov px-3.5 py-1.5 text-[0.78rem] font-semibold text-white transition-colors hover:bg-sov-deep"
             >
               {S.tarkib.spec.navBtn}
               <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden>

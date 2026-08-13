@@ -5,10 +5,9 @@ import { usePathname } from "next/navigation";
 import { useS } from "@/lib/i18n/client";
 
 /**
- * The /admin entry, moved out of the nav's analytics group into the header's
- * utility row — it is an operator tool, not analytics. Client component only
- * for the active state; not gated behind SITE_PASSWORD (the nav pill it
- * replaces wasn't, and the page enforces its own password).
+ * The /admin entry in the chrome's utility cluster — it is an operator tool,
+ * not analytics. Client component only for the active state; not gated behind
+ * SITE_PASSWORD (the page enforces its own password).
  */
 export function AdminLink() {
   const S = useS();
@@ -20,10 +19,10 @@ export function AdminLink() {
       aria-current={active ? "page" : undefined}
       title={S.nav.admin}
       className={[
-        "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[0.8rem] font-medium transition-colors",
+        "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[0.8rem] font-medium transition-colors",
         active
-          ? "border-white bg-white text-band"
-          : "border-white/20 bg-white/5 text-white/80 hover:bg-white/15 hover:text-white",
+          ? "border-line bg-surface-2 text-ink"
+          : "border-line-soft bg-surface text-ink-soft hover:bg-surface-2 hover:text-ink",
       ].join(" ")}
     >
       <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden>

@@ -2,8 +2,10 @@ import type { KadrlarStat } from "@/lib/types";
 import { fmtInt, fmtPct } from "@/lib/format";
 import { getS } from "@/lib/i18n/server";
 
-const MEN = "#3fb6ff"; // sov blue
-const WOMEN = "#ff7eb6"; // pink
+// CHART_SERIES[0] and [1], hardcoded rather than imported: lib/echarts pulls
+// echarts/core into the module graph, and this is a server component.
+const WOMEN = "#3987e5"; // series 1
+const MEN = "#d95926"; // series 2
 
 /**
  * Overall gender composition, NOT per age band — checked 07.08.2026 against
@@ -30,13 +32,22 @@ export async function GenderSplit({ stat }: { stat: KadrlarStat }) {
         </span>
         <span className="text-[0.68rem] text-ink-faint">{S.pension.genderNote}</span>
       </div>
+      {/* Two segments with a 2px paper-colored gap; radius on the outer
+          (data-end) corners only. Never color alone — the labelled values
+          below carry the same information in text. */}
       <div
-        className="flex h-2.5 w-full overflow-hidden rounded-full"
+        className="flex h-2 w-full gap-[2px]"
         role="img"
         aria-label={`${S.pension.col.women} ${fmtPct(wShare, 1)}, ${S.pension.men} ${fmtPct(mShare, 1)}`}
       >
-        <span style={{ width: `${wShare * 100}%`, background: WOMEN }} />
-        <span style={{ width: `${mShare * 100}%`, background: MEN }} />
+        <span
+          className="rounded-l-[3px]"
+          style={{ width: `${wShare * 100}%`, background: WOMEN }}
+        />
+        <span
+          className="rounded-r-[3px]"
+          style={{ width: `${mShare * 100}%`, background: MEN }}
+        />
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-[0.75rem]">
         <span className="flex items-center gap-1.5">

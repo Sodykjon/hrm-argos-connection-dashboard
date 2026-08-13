@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Chart } from "../Chart";
 import type { CompletionManifestEntry } from "@/lib/types";
 import { fmtDate, fmtPct, fmtInt, toPct } from "@/lib/format";
-import { FONT_MONO, FONT_SANS, type EChartsOption } from "@/lib/echarts";
+import { FONT_MONO, FONT_SANS, CHART_SERIES, CHART_INK, type EChartsOption } from "@/lib/echarts";
 import { regionLabel } from "@/lib/regions";
 import { useS, useLang } from "@/lib/i18n/client";
 
@@ -51,13 +51,25 @@ export function CompletionTrend({
   }, [history, scope]);
 
   const option: EChartsOption = useMemo(() => {
+    // Index of the last measured point — it carries the direct value label so
+    // the reader never has to leave the line for a legend.
+    let lastIdx = -1;
+    for (let i = points.length - 1; i >= 0; i--) {
+      if (points[i].avg != null) {
+        lastIdx = i;
+        break;
+      }
+    }
+
     return {
-      grid: { left: 44, right: 18, top: 20, bottom: 34 },
+      grid: { left: 44, right: 52, top: 20, bottom: 34 },
       tooltip: {
         trigger: "axis",
-        backgroundColor: "#0b3663",
-        borderWidth: 0,
-        textStyle: { color: "#fff", fontFamily: FONT_SANS, fontSize: 12 },
+        backgroundColor: CHART_INK.tooltipBg,
+        borderColor: CHART_INK.tooltipBorder,
+        borderWidth: 1,
+        extraCssText: "box-shadow: none;",
+        textStyle: { color: "#e8effa", fontFamily: FONT_SANS, fontSize: 12 },
         formatter: (params: unknown) => {
           const arr = params as Array<{ dataIndex: number }>;
           const p = points[arr[0].dataIndex];
@@ -70,17 +82,17 @@ export function CompletionTrend({
       xAxis: {
         type: "category",
         data: points.map((p) => fmtDate(p.date)),
-        axisLine: { lineStyle: { color: "#22334f" } },
+        axisLine: { lineStyle: { color: CHART_INK.axis } },
         axisTick: { show: false },
-        axisLabel: { color: "#8ba0bd", fontFamily: FONT_MONO, fontSize: 11 },
+        axisLabel: { color: CHART_INK.text, fontFamily: FONT_MONO, fontSize: 11 },
       },
       yAxis: {
         type: "value",
         min: 0,
         max: 100,
-        splitLine: { lineStyle: { color: "#172a45" } },
+        splitLine: { lineStyle: { color: CHART_INK.grid, type: "solid", width: 1 } },
         axisLabel: {
-          color: "#8ba0bd",
+          color: CHART_INK.text,
           fontFamily: FONT_MONO,
           fontSize: 11,
           formatter: "{value}%",
@@ -91,24 +103,31 @@ export function CompletionTrend({
           type: "line",
           smooth: true,
           symbol: "circle",
-          symbolSize: 9,
+          symbolSize: 7,
           data: points.map((p) => (p.avg == null ? null : toPct(p.avg))),
-          lineStyle: {
-            color: "#3fb6ff",
-            width: 3,
-            shadowBlur: 12,
-            shadowColor: "rgba(63,182,255,0.55)",
+          lineStyle: { color: CHART_SERIES[0], width: 2 },
+          itemStyle: { color: CHART_SERIES[0], borderColor: "#0b1220", borderWidth: 2 },
+          // Direct value label at the end of the line — ink, not series color.
+          label: {
+            show: true,
+            position: "right",
+            color: "#e8effa",
+            fontFamily: FONT_MONO,
+            fontSize: 11,
+            fontWeight: "bold",
+            formatter: (p: { dataIndex: number; value: number | null }) =>
+              p.dataIndex === lastIdx && p.value != null
+                ? fmtPct(p.value / 100, 1)
+                : "",
           },
-          itemStyle: { color: "#3fb6ff", borderColor: "#081222", borderWidth: 2 },
-          areaStyle: { color: "rgba(63,182,255,0.14)" },
           markLine: {
             silent: true,
             symbol: "none",
-            lineStyle: { color: "#f7c14b", type: "dashed", width: 1.5 },
+            lineStyle: { color: "#c98500", type: "dashed", width: 1 },
             label: {
               formatter: S.goal.target100,
               position: "insideEndTop",
-              color: "#f7c14b",
+              color: "#c98500",
               fontFamily: FONT_MONO,
               fontSize: 10,
             },

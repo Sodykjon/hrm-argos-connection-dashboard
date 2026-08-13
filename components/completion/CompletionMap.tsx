@@ -1,9 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { echarts, type EChartsType, FONT_SANS, FONT_MONO } from "@/lib/echarts";
+import {
+  echarts,
+  type EChartsType,
+  FONT_SANS,
+  FONT_MONO,
+  CHART_SEQ,
+  CHART_INK,
+} from "@/lib/echarts";
 import type { CompletionRegionStat } from "@/lib/types";
-import { toPct, fmtInt, fmtPct, rampColor } from "@/lib/format";
+import { toPct, fmtInt, fmtPct } from "@/lib/format";
 import { regionLabel, regionLabelShort } from "@/lib/regions";
 import { useS, useLang } from "@/lib/i18n/client";
 
@@ -14,7 +21,11 @@ interface CompletionMapProps {
   onSelect?: (name: string) => void;
 }
 
-const RAMP = ["#ff5a63", "#f7b23b", "#9ee34f", "#2fd07a"];
+/** Pick a CHART_SEQ step for a 0..1 fraction (low = dark, high = light). */
+function seqColor(frac: number): string {
+  const p = Math.max(0, Math.min(1, frac));
+  return CHART_SEQ[Math.round(p * (CHART_SEQ.length - 1))];
+}
 
 const ENCLAVE_MARKERS: Record<string, [number, number]> = {
   "Тошкент шаҳри": [69.28, 41.31],
@@ -90,7 +101,7 @@ export function CompletionMap({
           avg: r.avg,
           orgCount: r.orgCount,
           zeroCount: r.zeroCount,
-          itemStyle: { color: rampColor(r.avg) },
+          itemStyle: { color: seqColor(r.avg) },
         };
       });
 
@@ -114,10 +125,12 @@ export function CompletionMap({
       {
         tooltip: {
           trigger: "item",
-          backgroundColor: "#0b3663",
-          borderWidth: 0,
+          backgroundColor: CHART_INK.tooltipBg,
+          borderColor: CHART_INK.tooltipBorder,
+          borderWidth: 1,
           padding: [10, 12],
-          textStyle: { color: "#fff", fontFamily: FONT_SANS, fontSize: 12 },
+          extraCssText: "box-shadow: none;",
+          textStyle: { color: "#e8effa", fontFamily: FONT_SANS, fontSize: 12 },
           formatter: tooltipFormatter,
         },
         visualMap: {
@@ -130,8 +143,8 @@ export function CompletionMap({
           itemHeight: 90,
           calculable: true,
           text: ["100%", "0%"],
-          inRange: { color: RAMP },
-          textStyle: { color: "#8ba0bd", fontFamily: FONT_MONO, fontSize: 10 },
+          inRange: { color: [...CHART_SEQ] },
+          textStyle: { color: CHART_INK.text, fontFamily: FONT_MONO, fontSize: 10 },
         },
         geo: {
           map: "uzbekistan",
@@ -151,23 +164,21 @@ export function CompletionMap({
             layoutCenter: MAP_LAYOUT.center,
             layoutSize: MAP_LAYOUT.size,
             itemStyle: {
-              borderColor: "rgba(140,175,225,0.16)",
+              borderColor: "#23395a",
               borderWidth: 1,
-              areaColor: "#152c4e",
+              areaColor: "#16253d",
             },
             emphasis: {
               label: {
                 show: true,
-                color: "#eaf1fb",
+                color: "#e8effa",
                 fontFamily: FONT_SANS,
                 fontWeight: 600,
                 fontSize: 11,
               },
               itemStyle: {
-                borderColor: "#3fb6ff",
+                borderColor: "#6fb0f5",
                 borderWidth: 1.5,
-                shadowBlur: 16,
-                shadowColor: "rgba(63,182,255,0.6)",
               },
             },
             label: { show: false },
@@ -178,30 +189,28 @@ export function CompletionMap({
             coordinateSystem: "geo",
             geoIndex: 0,
             z: 12,
-            symbolSize: 16,
+            symbolSize: 14,
             data: enclaveData,
             itemStyle: {
-              borderColor: "#ffffff",
+              borderColor: "#0b1220",
               borderWidth: 2,
-              shadowBlur: 5,
-              shadowColor: "rgba(11,27,43,0.35)",
             },
             label: { show: false },
             emphasis: {
-              scale: 1.4,
+              scale: 1.3,
               label: {
                 show: true,
                 position: "right",
                 distance: 6,
                 formatter: (p: { name: string }) => regionLabelShort(p.name, lang),
-                color: "#eaf1fb",
+                color: "#e8effa",
                 fontFamily: FONT_SANS,
                 fontWeight: 600,
                 fontSize: 10.5,
-                backgroundColor: "#0c1f3b",
+                backgroundColor: CHART_INK.tooltipBg,
                 padding: [3, 6],
-                borderRadius: 5,
-                borderColor: "#3fb6ff",
+                borderRadius: 4,
+                borderColor: CHART_INK.tooltipBorder,
                 borderWidth: 1,
               },
             },

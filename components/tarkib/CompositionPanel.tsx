@@ -3,16 +3,17 @@ import { fmtInt, fmtPct } from "@/lib/format";
 import { getS } from "@/lib/i18n/server";
 
 // Same palette and order as CompositionStack — the two views must agree.
+// Hexes mirror lib/echarts.ts CHART_SERIES (fixed order, never cycled).
 const SEGMENTS: Array<{
   keys: string[];
   labelKey: "vrach" | "orta" | "kichik" | "boshqa" | "rest";
   color: string;
 }> = [
-  { keys: ["vrach"], labelKey: "vrach", color: "var(--color-sov)" },
-  { keys: ["orta"], labelKey: "orta", color: "var(--color-ul)" },
-  { keys: ["kichik"], labelKey: "kichik", color: "var(--color-goal)" },
-  { keys: ["boshqa"], labelKey: "boshqa", color: "var(--color-warn)" },
-  { keys: ["notibbiy", "provfarm"], labelKey: "rest", color: "var(--color-och)" },
+  { keys: ["vrach"], labelKey: "vrach", color: "#3987e5" }, // CHART_SERIES[0]
+  { keys: ["orta"], labelKey: "orta", color: "#d95926" }, // CHART_SERIES[1]
+  { keys: ["kichik"], labelKey: "kichik", color: "#199e70" }, // CHART_SERIES[2]
+  { keys: ["boshqa"], labelKey: "boshqa", color: "#c98500" }, // CHART_SERIES[3]
+  { keys: ["notibbiy", "provfarm"], labelKey: "rest", color: "#d55181" }, // CHART_SERIES[4]
 ];
 
 /**
@@ -41,12 +42,12 @@ export async function CompositionPanel({ region }: { region: TarkibRegion }) {
       <div className="flex flex-col gap-2">
         {parts.map((p) => (
           <div key={p.labelKey} className="flex items-center gap-2.5">
-            <span className="w-[11.5rem] shrink-0 truncate text-[0.78rem] text-ink-soft">
+            <span className="w-[11.5rem] shrink-0 text-[0.78rem] leading-tight text-ink-soft">
               {S.tarkib.cat[p.labelKey]}
             </span>
-            <span className="h-3.5 flex-1 overflow-hidden rounded-full bg-line-soft">
+            <span className="h-1.5 flex-1 overflow-hidden rounded-[3px] bg-line-soft">
               <span
-                className="block h-full rounded-full"
+                className="block h-full rounded-r-[3px]"
                 style={{
                   width: `${(p.value / max) * 100}%`,
                   background: p.color,
@@ -66,23 +67,20 @@ export async function CompositionPanel({ region }: { region: TarkibRegion }) {
         <p className="mb-1.5 text-[0.72rem] font-semibold uppercase tracking-wide text-ink-faint">
           {S.tarkib.gender.title}
         </p>
-        <div className="flex h-3 w-full overflow-hidden rounded-full bg-line-soft">
-          <div
-            style={{ width: `${ayolShare * 100}%`, background: "var(--color-sov)" }}
-            className="border-r border-surface"
-          />
-          <div className="flex-1" style={{ background: "var(--color-och)" }} />
+        <div className="flex h-2.5 w-full gap-[2px] overflow-hidden rounded-[3px]">
+          <div style={{ width: `${ayolShare * 100}%`, background: "#3987e5" }} />
+          <div className="flex-1" style={{ background: "#d95926" }} />
         </div>
         <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[0.75rem] text-ink-soft">
           <span className="inline-flex items-center gap-1.5">
-            <i className="h-2 w-2 rounded-[2px]" style={{ background: "var(--color-sov)" }} aria-hidden />
+            <i className="h-2 w-2 rounded-[2px]" style={{ background: "#3987e5" }} aria-hidden />
             {S.tarkib.gender.ayol}{" "}
             <b className="tnum font-semibold text-ink">
               {fmtInt(region.ayol)} ({fmtPct(ayolShare, 1)})
             </b>
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <i className="h-2 w-2 rounded-[2px]" style={{ background: "var(--color-och)" }} aria-hidden />
+            <i className="h-2 w-2 rounded-[2px]" style={{ background: "#d95926" }} aria-hidden />
             {S.tarkib.gender.erkak}{" "}
             <b className="tnum font-semibold text-ink">
               {fmtInt(region.erkak)} ({fmtPct(1 - ayolShare, 1)})

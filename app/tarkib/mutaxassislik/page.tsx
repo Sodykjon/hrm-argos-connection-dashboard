@@ -15,11 +15,11 @@ export default async function SpecPage({
   const { m } = await searchParams;
 
   return (
-    <div className="mx-auto max-w-[1240px] space-y-5 px-4 py-6 sm:px-6">
+    <div className="rise mx-auto max-w-[1280px] space-y-5 px-4 py-6 sm:px-6">
       <div>
         <Link
           href="/tarkib"
-          className="inline-flex items-center gap-1.5 text-[0.8rem] font-medium text-sov hover:text-sov-deep"
+          className="inline-flex items-center gap-1.5 text-[0.8rem] font-medium text-sov-bright hover:text-sov"
         >
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden>
             <path d="m10 3-5 5 5 5" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />

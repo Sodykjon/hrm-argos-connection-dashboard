@@ -1,10 +1,18 @@
 "use client";
 
 import { Chart } from "./Chart";
-import { rampColor, toPct, fmtPct } from "@/lib/format";
-import { FONT_MONO, type EChartsOption } from "@/lib/echarts";
+import { toPct, fmtPct } from "@/lib/format";
+import { FONT_MONO, CHART_INK, type EChartsOption } from "@/lib/echarts";
 import { useS } from "@/lib/i18n/client";
 
+// The programme goal is 100% — the arc turns ul (green) only when reached;
+// until then it stays in the brand blue.
+const GOAL = 1;
+const ARC_SOV = "#3987e5"; // = --color-sov
+const ARC_UL = "#199e70"; // = --color-ul
+
+/** Flat ring gauge: line-soft track, sov value arc (ul at goal), .tnum-style
+ *  center value. No glow, no shadows. */
 export function ReadinessRing({
   percent,
   size = 186,
@@ -16,10 +24,10 @@ export function ReadinessRing({
 }) {
   const S = useS();
   const pct = toPct(percent);
-  const color = rampColor(percent);
+  const color = percent >= GOAL ? ARC_UL : ARC_SOV;
 
   const option: EChartsOption = {
-    animationDuration: 1500,
+    animationDuration: 600,
     animationEasing: "cubicOut",
     ...(showLabel
       ? {
@@ -29,9 +37,9 @@ export function ReadinessRing({
             top: "center",
             textStyle: {
               fontFamily: FONT_MONO,
-              fontSize: 34,
+              fontSize: Math.max(13, Math.round(size * 0.18)),
               fontWeight: 600,
-              color: "#eaf1fb",
+              color: "#e8effa",
             },
           },
         }
@@ -39,23 +47,15 @@ export function ReadinessRing({
     series: [
       {
         type: "pie",
-        radius: ["73%", "93%"],
+        radius: ["78%", "94%"],
         center: ["50%", "50%"],
         silent: true,
         startAngle: 90,
         label: { show: false },
         labelLine: { show: false },
         data: [
-          {
-            value: pct,
-            itemStyle: {
-              color,
-              borderRadius: 12,
-              shadowBlur: 22,
-              shadowColor: color,
-            },
-          },
-          { value: 100 - pct, itemStyle: { color: "#1b3157" } },
+          { value: pct, itemStyle: { color, borderRadius: 3 } },
+          { value: 100 - pct, itemStyle: { color: CHART_INK.grid } },
         ],
       },
     ],

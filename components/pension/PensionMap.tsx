@@ -1,9 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { echarts, type EChartsType, FONT_SANS, FONT_MONO } from "@/lib/echarts";
+import {
+  echarts,
+  type EChartsType,
+  CHART_SEQ,
+  CHART_INK,
+  FONT_SANS,
+  FONT_MONO,
+} from "@/lib/echarts";
 import type { KadrlarStat } from "@/lib/types";
-import { pensionMetrics, riskRamp, riskT, riskColor } from "@/lib/pension-metrics";
+import { pensionMetrics, riskRamp, riskT } from "@/lib/pension-metrics";
 import { toPct, fmtInt, fmtPct } from "@/lib/format";
 import { regionLabel, regionLabelShort } from "@/lib/regions";
 import { useS, useLang } from "@/lib/i18n/client";
@@ -15,8 +22,12 @@ interface PensionMapProps {
   onSelect?: (name: string) => void;
 }
 
-// Reversed relative to CompletionMap's RAMP: here a high value is bad.
-const RAMP = ["#2fd07a", "#9ee34f", "#f7b23b", "#ff5a63"];
+/** Position 0..1 on the sequential ramp -> CHART_SEQ hex (low=dark, high=light).
+ *  Shared with the ranking and the table so bars match the map exactly. */
+export function seqColor(t: number): string {
+  const i = Math.round(Math.max(0, Math.min(1, t)) * (CHART_SEQ.length - 1));
+  return CHART_SEQ[i];
+}
 
 const ENCLAVE_MARKERS: Record<string, [number, number]> = {
   "Тошкент шаҳри": [69.28, 41.31],
@@ -97,7 +108,7 @@ export function PensionMap({
           working: stat.pensionWorking,
           reaching: stat.reaching,
           total: stat.total,
-          itemStyle: { color: riskColor(riskT(m.exposedShare, ramp)) },
+          itemStyle: { color: seqColor(riskT(m.exposedShare, ramp)) },
         };
       });
 
@@ -122,10 +133,12 @@ export function PensionMap({
       {
         tooltip: {
           trigger: "item",
-          backgroundColor: "#0b3663",
-          borderWidth: 0,
+          backgroundColor: CHART_INK.tooltipBg,
+          borderColor: CHART_INK.tooltipBorder,
+          borderWidth: 1,
           padding: [10, 12],
-          textStyle: { color: "#fff", fontFamily: FONT_SANS, fontSize: 12 },
+          textStyle: { color: "#e8effa", fontFamily: FONT_SANS, fontSize: 12 },
+          extraCssText: "box-shadow:none;",
           formatter: tooltipFormatter,
         },
         visualMap: {
@@ -140,8 +153,9 @@ export function PensionMap({
           itemHeight: 90,
           calculable: true,
           text: [fmtPct(ramp.max, 1), fmtPct(ramp.min, 1)],
-          inRange: { color: RAMP },
-          textStyle: { color: "#8ba0bd", fontFamily: FONT_MONO, fontSize: 10 },
+          // Single-hue sequential ramp: low = dark (recedes), high = light.
+          inRange: { color: [...CHART_SEQ] },
+          textStyle: { color: CHART_INK.text, fontFamily: FONT_MONO, fontSize: 10 },
         },
         geo: {
           map: "uzbekistan",
@@ -161,23 +175,22 @@ export function PensionMap({
             layoutCenter: MAP_LAYOUT.center,
             layoutSize: MAP_LAYOUT.size,
             itemStyle: {
-              borderColor: "rgba(140,175,225,0.16)",
+              borderColor: "#23395a",
               borderWidth: 1,
-              areaColor: "#152c4e",
+              areaColor: "#16253d",
             },
             emphasis: {
               label: {
                 show: true,
-                color: "#eaf1fb",
+                color: "#e8effa",
                 fontFamily: FONT_SANS,
                 fontWeight: 600,
                 fontSize: 11,
               },
+              // A brighter border says "this one" — no glow.
               itemStyle: {
-                borderColor: "#3fb6ff",
+                borderColor: "#6fb0f5",
                 borderWidth: 1.5,
-                shadowBlur: 16,
-                shadowColor: "rgba(63,182,255,0.6)",
               },
             },
             label: { show: false },
@@ -188,30 +201,28 @@ export function PensionMap({
             coordinateSystem: "geo",
             geoIndex: 0,
             z: 12,
-            symbolSize: 16,
+            symbolSize: 14,
             data: enclaveData,
             itemStyle: {
-              borderColor: "#ffffff",
+              borderColor: "#0b1220",
               borderWidth: 2,
-              shadowBlur: 5,
-              shadowColor: "rgba(11,27,43,0.35)",
             },
             label: { show: false },
             emphasis: {
-              scale: 1.4,
+              scale: 1.3,
               label: {
                 show: true,
                 position: "right",
                 distance: 6,
                 formatter: (p: { name: string }) => regionLabelShort(p.name, lang),
-                color: "#eaf1fb",
+                color: "#e8effa",
                 fontFamily: FONT_SANS,
                 fontWeight: 600,
                 fontSize: 10.5,
-                backgroundColor: "#0c1f3b",
+                backgroundColor: CHART_INK.tooltipBg,
                 padding: [3, 6],
                 borderRadius: 5,
-                borderColor: "#3fb6ff",
+                borderColor: CHART_INK.tooltipBorder,
                 borderWidth: 1,
               },
             },

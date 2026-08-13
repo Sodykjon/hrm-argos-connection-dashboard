@@ -1,9 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { echarts, type EChartsType, FONT_SANS, FONT_MONO } from "@/lib/echarts";
+import {
+  echarts,
+  type EChartsType,
+  FONT_SANS,
+  FONT_MONO,
+  CHART_SEQ,
+  CHART_INK,
+} from "@/lib/echarts";
 import type { RegionStat } from "@/lib/types";
-import { toPct, fmtInt, fmtPct, rampColor } from "@/lib/format";
+import { toPct, fmtInt, fmtPct } from "@/lib/format";
 import { regionLabel, regionLabelShort } from "@/lib/regions";
 import { useS, useLang } from "@/lib/i18n/client";
 
@@ -14,7 +21,12 @@ interface UzMapProps {
   onSelect?: (name: string) => void;
 }
 
-const RAMP = ["#ff5a63", "#f7b23b", "#9ee34f", "#2fd07a"];
+/** Pick the CHART_SEQ step for a 0..1 share — used for the enclave markers so
+ *  they wear exactly the choropleth ramp (low=dark, high=light). */
+function seqColor(pct: number): string {
+  const i = Math.round(Math.max(0, Math.min(1, pct)) * (CHART_SEQ.length - 1));
+  return CHART_SEQ[i];
+}
 
 // Tiny enclave city-regions that are hard to click on the choropleth — shown as
 // clickable labeled markers layered on top. [lng, lat] of the city center.
@@ -94,7 +106,7 @@ export function UzMap({ regions, activeRegion, onHover, onSelect }: UzMapProps) 
           ulangan: r.ulangan,
           ulanmagan: r.ulanmagan,
           total: r.total,
-          itemStyle: { color: rampColor(r.percent) },
+          itemStyle: { color: seqColor(r.percent) },
         };
       });
 
@@ -118,10 +130,12 @@ export function UzMap({ regions, activeRegion, onHover, onSelect }: UzMapProps) 
       {
         tooltip: {
           trigger: "item",
-          backgroundColor: "#0b3663",
-          borderWidth: 0,
+          backgroundColor: CHART_INK.tooltipBg,
+          borderColor: CHART_INK.tooltipBorder,
+          borderWidth: 1,
           padding: [10, 12],
-          textStyle: { color: "#fff", fontFamily: FONT_SANS, fontSize: 12 },
+          extraCssText: "box-shadow: none;",
+          textStyle: { color: "#e8effa", fontFamily: FONT_SANS, fontSize: 12 },
           formatter: tooltipFormatter,
         },
         visualMap: {
@@ -134,8 +148,8 @@ export function UzMap({ regions, activeRegion, onHover, onSelect }: UzMapProps) 
           itemHeight: 90,
           calculable: true,
           text: ["100%", "0%"],
-          inRange: { color: RAMP },
-          textStyle: { color: "#8ba0bd", fontFamily: FONT_MONO, fontSize: 10 },
+          inRange: { color: [...CHART_SEQ] },
+          textStyle: { color: CHART_INK.text, fontFamily: FONT_MONO, fontSize: 10 },
         },
         // invisible geo, aligned to the map series, as the coordinate system for markers
         geo: {
@@ -156,23 +170,21 @@ export function UzMap({ regions, activeRegion, onHover, onSelect }: UzMapProps) 
             layoutCenter: MAP_LAYOUT.center,
             layoutSize: MAP_LAYOUT.size,
             itemStyle: {
-              borderColor: "rgba(140,175,225,0.16)",
+              borderColor: "#23395a",
               borderWidth: 1,
-              areaColor: "#152c4e",
+              areaColor: CHART_SEQ[0],
             },
             emphasis: {
               label: {
                 show: true,
-                color: "#eaf1fb",
+                color: "#e8effa",
                 fontFamily: FONT_SANS,
                 fontWeight: 600,
                 fontSize: 11,
               },
               itemStyle: {
-                borderColor: "#3fb6ff",
+                borderColor: "#9ec5f4",
                 borderWidth: 1.5,
-                shadowBlur: 16,
-                shadowColor: "rgba(63,182,255,0.6)",
               },
             },
             label: { show: false },
@@ -186,28 +198,26 @@ export function UzMap({ regions, activeRegion, onHover, onSelect }: UzMapProps) 
             symbolSize: 16,
             data: enclaveData,
             itemStyle: {
-              borderColor: "#ffffff",
+              borderColor: "#0b1220",
               borderWidth: 2,
-              shadowBlur: 5,
-              shadowColor: "rgba(11,27,43,0.35)",
             },
             // label hidden by default — shown only on hover (emphasis)
             label: { show: false },
             emphasis: {
-              scale: 1.4,
+              scale: 1.2,
               label: {
                 show: true,
                 position: "right",
                 distance: 6,
                 formatter: (p: { name: string }) => regionLabelShort(p.name, lang),
-                color: "#eaf1fb",
+                color: "#e8effa",
                 fontFamily: FONT_SANS,
                 fontWeight: 600,
                 fontSize: 10.5,
-                backgroundColor: "#0c1f3b",
+                backgroundColor: CHART_INK.tooltipBg,
                 padding: [3, 6],
                 borderRadius: 5,
-                borderColor: "#3fb6ff",
+                borderColor: CHART_INK.tooltipBorder,
                 borderWidth: 1,
               },
             },

@@ -11,7 +11,13 @@ interface NavLink {
   highlight?: boolean;
 }
 
-export function Nav() {
+/**
+ * Grouped navigation, rendered two ways:
+ * - `variant="sidebar"` (desktop): vertical items; active = 2px sov left bar
+ *   + surface background.
+ * - `variant="bar"` (mobile, default): horizontal scroll row of flat pills.
+ */
+export function Nav({ variant = "bar" }: { variant?: "bar" | "sidebar" }) {
   const S = useS();
   const path = usePathname();
   // Built inside the component: at module scope the labels would freeze in
@@ -32,53 +38,85 @@ export function Nav() {
         { href: "/pensiya", label: S.nav.pension },
         { href: "/vakansiya", label: S.nav.vakansiya },
         { href: "/tarkib", label: S.nav.tarkib },
-        // /admin lives in the header's utility row now — it is an operator
-        // tool, and filing it under "Кадрлар таҳлили" put an upload form in an
-        // analytics menu.
+        // /admin lives in the chrome's utility cluster — it is an operator
+        // tool, not analytics.
       ],
     },
   ];
 
-  return (
-    <nav className="scroll-quiet -mx-1 flex items-center gap-2 overflow-x-auto px-1">
-      {groups.map((g, gi) => (
-        <div key={g.label} className="flex items-center gap-2">
-          {gi > 0 && (
-            <span className="h-5 w-px shrink-0 bg-white/15" aria-hidden />
-          )}
-          {/* Caption inline-left of its pills: in the dedicated nav row the
-              header pays for height, not width, so the two-line stack the
-              caption-above layout needed is the wrong trade here. */}
-          <div className="flex items-center gap-2">
-            <span className="shrink-0 whitespace-nowrap text-[0.55rem] font-semibold uppercase tracking-[0.14em] text-white/40">
-              {g.label}
-            </span>
-            <div className="flex items-center gap-1">
+  const isActive = (l: NavLink) =>
+    l.exact ? path === l.href : path.startsWith(l.href);
+
+  if (variant === "sidebar") {
+    return (
+      <nav className="flex flex-col gap-5">
+        {groups.map((g) => (
+          <div key={g.label}>
+            <div className="eyebrow mb-1.5 px-3">{g.label}</div>
+            <div className="flex flex-col gap-0.5">
               {g.links.map((l) => {
-                const active = l.exact
-                  ? path === l.href
-                  : path.startsWith(l.href);
-                const cls = l.highlight
-                  ? active
-                    ? "bg-goal text-band font-semibold shadow-[0_0_14px_rgba(247,193,75,0.5)]"
-                    : "border border-goal/60 bg-goal-soft text-goal font-semibold hover:bg-goal/20"
-                  : active
-                    ? "bg-white text-band"
-                    : "text-white/70 hover:bg-white/10 hover:text-white";
+                const active = isActive(l);
                 return (
                   <Link
                     key={l.href}
                     href={l.href}
                     aria-current={active ? "page" : undefined}
                     className={[
-                      "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-[0.8rem] font-medium transition-colors",
+                      "flex items-center gap-2 rounded-r-lg border-l-2 py-2 pl-3 pr-2 text-[0.82rem] font-medium transition-colors",
+                      active
+                        ? "border-sov bg-surface text-ink"
+                        : "border-transparent text-ink-soft hover:bg-surface/60 hover:text-ink",
+                    ].join(" ")}
+                  >
+                    {l.highlight && (
+                      <span
+                        className="h-1.5 w-1.5 shrink-0 rounded-full bg-goal"
+                        aria-hidden
+                      />
+                    )}
+                    <span className="truncate">{l.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </nav>
+    );
+  }
+
+  return (
+    <nav className="scroll-quiet -mx-1 flex items-center gap-2 overflow-x-auto px-1">
+      {groups.map((g, gi) => (
+        <div key={g.label} className="flex items-center gap-2">
+          {gi > 0 && <span className="h-5 w-px shrink-0 bg-line" aria-hidden />}
+          <div className="flex items-center gap-2">
+            <span className="shrink-0 whitespace-nowrap text-[0.55rem] font-semibold uppercase tracking-[0.14em] text-ink-faint">
+              {g.label}
+            </span>
+            <div className="flex items-center gap-1">
+              {g.links.map((l) => {
+                const active = isActive(l);
+                const cls = l.highlight
+                  ? active
+                    ? "border border-goal bg-goal-soft font-semibold text-goal"
+                    : "border border-goal/40 text-goal hover:bg-goal-soft"
+                  : active
+                    ? "border border-line bg-surface text-ink"
+                    : "border border-transparent text-ink-soft hover:bg-surface/60 hover:text-ink";
+                return (
+                  <Link
+                    key={l.href}
+                    href={l.href}
+                    aria-current={active ? "page" : undefined}
+                    className={[
+                      "inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-[0.8rem] font-medium transition-colors",
                       cls,
                     ].join(" ")}
                   >
                     {l.highlight && (
                       <span
                         className="h-1.5 w-1.5 rounded-full bg-goal"
-                        style={{ boxShadow: "0 0 6px var(--color-goal)" }}
                         aria-hidden
                       />
                     )}

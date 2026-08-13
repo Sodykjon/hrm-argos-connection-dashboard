@@ -2,8 +2,8 @@
 
 import { useMemo } from "react";
 import { Chart } from "../Chart";
-import { rampColor, fmtInt } from "@/lib/format";
-import { FONT_MONO, FONT_SANS, type EChartsOption } from "@/lib/echarts";
+import { fmtInt } from "@/lib/format";
+import { FONT_MONO, FONT_SANS, CHART_SERIES, CHART_INK, type EChartsOption } from "@/lib/echarts";
 import { useS } from "@/lib/i18n/client";
 
 export interface DistBand {
@@ -16,13 +16,15 @@ export function CompletionDistribution({ data }: { data: DistBand[] }) {
   const S = useS();
   const option: EChartsOption = useMemo(
     () => ({
-      grid: { left: 44, right: 16, top: 16, bottom: 28 },
+      grid: { left: 44, right: 16, top: 24, bottom: 28 },
       tooltip: {
         trigger: "axis",
         axisPointer: { type: "shadow" },
-        backgroundColor: "#0b3663",
-        borderWidth: 0,
-        textStyle: { color: "#fff", fontFamily: FONT_SANS, fontSize: 12 },
+        backgroundColor: CHART_INK.tooltipBg,
+        borderColor: CHART_INK.tooltipBorder,
+        borderWidth: 1,
+        extraCssText: "box-shadow: none;",
+        textStyle: { color: "#e8effa", fontFamily: FONT_SANS, fontSize: 12 },
         formatter: (params: unknown) => {
           const arr = params as Array<{ dataIndex: number }>;
           const d = data[arr[0].dataIndex];
@@ -32,27 +34,33 @@ export function CompletionDistribution({ data }: { data: DistBand[] }) {
       xAxis: {
         type: "category",
         data: data.map((d) => d.label),
-        axisLine: { lineStyle: { color: "#22334f" } },
+        axisLine: { lineStyle: { color: CHART_INK.axis } },
         axisTick: { show: false },
-        axisLabel: { color: "#8ba0bd", fontFamily: FONT_MONO, fontSize: 11 },
+        axisLabel: { color: CHART_INK.text, fontFamily: FONT_MONO, fontSize: 11 },
       },
       yAxis: {
         type: "value",
-        splitLine: { lineStyle: { color: "#172a45" } },
-        axisLabel: { color: "#8ba0bd", fontFamily: FONT_MONO, fontSize: 11 },
+        splitLine: { lineStyle: { color: CHART_INK.grid, type: "solid", width: 1 } },
+        axisLabel: { color: CHART_INK.text, fontFamily: FONT_MONO, fontSize: 11 },
       },
       series: [
         {
           type: "bar",
-          barWidth: "58%",
+          barWidth: 22,
           data: data.map((d) => ({
             value: d.count,
-            itemStyle: { color: rampColor(d.frac), borderRadius: [4, 4, 0, 0] },
+            // Thin sov bars; the zero bucket wears un — its «0%» axis label is
+            // the text that accompanies the status color.
+            itemStyle: {
+              color: d.frac === 0 ? "#e66767" : CHART_SERIES[0],
+              borderRadius: [3, 3, 0, 0],
+            },
           })),
+          // Direct count labels on top of each bar — no legend hunting.
           label: {
             show: true,
             position: "top",
-            color: "#a7bad6",
+            color: CHART_INK.text,
             fontFamily: FONT_MONO,
             fontSize: 11,
             formatter: (p: { value: number }) => fmtInt(p.value),
