@@ -151,7 +151,7 @@ export function PensionMap({
           bottom: 8,
           itemWidth: 10,
           itemHeight: 90,
-          calculable: true,
+          calculable: false,
           text: [fmtPct(ramp.max, 1), fmtPct(ramp.min, 1)],
           // Single-hue sequential ramp: low = dark (recedes), high = light.
           inRange: { color: [...CHART_SEQ] },

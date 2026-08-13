@@ -141,7 +141,7 @@ export function CompletionMap({
           bottom: 8,
           itemWidth: 10,
           itemHeight: 90,
-          calculable: true,
+          calculable: false,
           text: ["100%", "0%"],
           inRange: { color: [...CHART_SEQ] },
           textStyle: { color: CHART_INK.text, fontFamily: FONT_MONO, fontSize: 10 },
