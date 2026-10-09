@@ -69,20 +69,20 @@ type Kind = "ses" | "oshp" | "ktmp" | "op" | "ttb" | "stom" | "other";
 
 function kind(name: string): Kind {
   const n = lat(name);
-  if (n.includes("sanitar")) return "ses";
+  if (n.includes("sanitar") && n.includes("epidem")) return "ses"; // not «медико-санитарной помощи» polyclinics
   if (
     (n.includes("semeyn") && n.includes("punkt")) ||
     n.includes("punkt semeyn") ||
     n.includes("shifokorlik punkt") ||
     n.includes("kabinet semeyn") ||
-    /oshp/.test(n) ||
+    /\boshp\b/.test(n) ||
     n.includes("vrachebn") ||
     (n.includes("semeyn") && n.includes("medisinsk") && n.includes("sentr"))
   )
     return "oshp";
   if (n.includes("mnogoprofil") || n.includes("kop tarmokli") || n.includes("kotarmokli") || n.includes("sentralnaya poliklin"))
     return "ktmp";
-  if ((n.includes("semeyn") && n.includes("poliklin")) || n.includes("oilaviy poliklin") || n.includes("oilaviy poli") || /op/.test(n))
+  if ((n.includes("semeyn") && n.includes("poliklin")) || n.includes("oilaviy poliklin") || n.includes("oilaviy poli") || /\bop\b/.test(n))
     return "op";
   if ((n.includes("medisinsk") && n.includes("obedinen")) || n.includes("tibbiyot birlashma")) return "ttb";
   if (n.includes("stomatolog")) return "stom";
@@ -189,9 +189,10 @@ function treeOrgs(rows: readonly TreeRow[]): Map<string, TreeOrg> {
   return out;
 }
 
+/** The parents name the region first; the org's own name only when they don't («имени Алишера Навои»). */
 function treeRegion(t: TreeOrg): string | null {
-  const txt = [...t.chain, t.label].join(" ").toLowerCase();
-  for (const [k, reg] of REGIONS) if (txt.includes(k)) return reg;
+  for (const txt of [t.chain.join(" ").toLowerCase(), t.label.toLowerCase()])
+    for (const [k, reg] of REGIONS) if (txt.includes(k)) return reg;
   return null;
 }
 
@@ -217,6 +218,7 @@ export interface OwnStirMatch {
   billing: 0 | 1;
   strength: Strength;
   why: string[]; // type / district / number / place
+  from: string | null; // the row's STIR now (null = none)
 }
 
 function fit(t: TreeOrg, o: BaseOrg): string[] | null {
@@ -244,18 +246,60 @@ function fit(t: TreeOrg, o: BaseOrg): string[] | null {
 }
 
 /**
- * Tree orgs that are, unambiguously, a STIR-less registry row under a STIR of its own.
+ * The tree names this STIR as another unit than the registry row (scripts/audit-shifted-stir.py):
+ * KTMP vs not, other number, a numbered polyclinic vs a place-named post, two different place names.
+ * Used only to let a row look for a better STIR — a match still has to fit on its own.
+ */
+function contradicts(t: TreeOrg, o: BaseOrg): boolean {
+  const kt = kind(t.label);
+  const kb = kind(o.name);
+  if ((kt === "ktmp") !== (kb === "ktmp")) return true;
+  const nt = numbers(t.label);
+  const nb = numbers(o.name);
+  if (nt.size && nb.size) return ![...nt].some((x) => nb.has(x));
+  const td = treeDistrict(t);
+  const bd = o.region !== REPUBLIC ? districtSkel(o.district) : districtSkel(o.name);
+  const pt = new Set([...places(t.label), ...tokens(t.label)]);
+  const pb = new Set([...places(o.name), ...tokens(o.name)]);
+  if (share(pt, pb, new Set([td, bd]))) return false;
+  if (kt === "ktmp" && kb === "ktmp") return false;
+  const ownT = [...pt].some((x) => x !== td);
+  const ownB = [...pb].some((x) => x !== bd);
+  if (nt.size && !nb.size) return ownB;
+  if (nb.size && !nt.size) return ownT;
+  return !nt.size && !nb.size && ownT && ownB;
+}
+
+/** A rural doctor's post (СВП) — the entities reorganised into OShPs / polyclinics with new STIRs. */
+function villagePost(t: TreeOrg): boolean {
+  return /сельск\S*\s+врачебн|(?<!\p{L})свп(?!\p{L})/iu.test(t.label);
+}
+
+/**
+ * Tree orgs that are, unambiguously, a registry row under a STIR of its own.
  * `known`: every STIR the registry already uses (incl. ignored ones) — those are never offered.
  * `rejected`: per row key, STIRs a person turned down.
+ * Rows that may take one: no STIR; and unless `blankOnly`, a STIR shared with another row, missing
+ * from the tree, one the tree names as another unit, or an old rural doctor's post (СВП) STIR —
+ * «if ARGOS has the unit active under a new STIR, the registry takes it» (user, 09.10.2026).
+ * Rows with a manual status decision are left alone.
  */
 export function findOwnStir(
   base: readonly BaseOrg[],
   rows: readonly TreeRow[],
   known: ReadonlySet<string>,
   rejected: Readonly<Record<string, readonly string[]>> = {},
+  { blankOnly = false }: { blankOnly?: boolean } = {},
 ): OwnStirMatch[] {
   const tree = treeOrgs(rows);
-  const eligible = base.filter((o) => !o.stir);
+  const uses = new Map<string, number>();
+  for (const o of base) if (o.stir) uses.set(o.stir, (uses.get(o.stir) ?? 0) + 1);
+  const eligible = base.filter((o) => {
+    if (!o.stir) return true;
+    if (blankOnly || o.override) return false;
+    const t = tree.get(o.stir);
+    return (uses.get(o.stir) ?? 0) > 1 || !t || villagePost(t) || contradicts(t, o);
+  });
   const byTin = new Map<string, { o: BaseOrg; why: string[] }[]>();
   for (const t of tree.values()) {
     if (known.has(t.tin)) continue;
@@ -286,6 +330,7 @@ export function findOwnStir(
       tin,
       label: t.label,
       billing: t.billing,
+      from: o.stir,
       strength: why.includes("number") || k === "ses" || k === "ktmp" || k === "ttb" ? "strong" : "weak",
       why,
     });
@@ -305,6 +350,7 @@ export interface OwnStirApplied {
   mode: "auto" | "approved";
   at: string;
   billing: 0 | 1 | null; // in the current tree; null = gone from it
+  from: string | null; // the registry's STIR it replaced (null = the row had none)
 }
 
 export interface OwnStirPending extends OwnStirMatch {
@@ -319,6 +365,7 @@ export interface OwnStirState {
   grew: boolean;
   applied: OwnStirApplied[];
   pending: OwnStirPending[]; // weak matches, and strong ones while billing is off — a person decides
+  retired: string[]; // STIRs a row gave up (old village posts …) — not «in ARGOS, not in the registry»
 }
 
 /**
@@ -333,13 +380,18 @@ export function resolveOwnStir(
   at: string,
 ): OwnStirState {
   const used = applyAssign(base, stored);
-  const known = new Set([...used.map((o) => o.stir).filter((s): s is string => !!s), ...ignoreStir]);
+  const retiredOf = (items: StirAssign["items"]) => Object.values(items).flatMap((a) => (a.from ? [a.from] : []));
+  const known = new Set([
+    ...used.map((o) => o.stir).filter((s): s is string => !!s),
+    ...ignoreStir,
+    ...retiredOf(stored.items),
+  ]);
   const matches = findOwnStir(used, rows, known, stored.rejected);
   const items = { ...stored.items };
   let grew = false;
   for (const m of matches)
     if (m.strength === "strong" && m.billing === 1 && !items[m.key]) {
-      items[m.key] = { tin: m.tin, mode: "auto", at, label: m.label };
+      items[m.key] = { tin: m.tin, mode: "auto", at, label: m.label, from: m.from };
       grew = true;
     }
   const assign: StirAssign = { items, rejected: stored.rejected };
@@ -348,8 +400,9 @@ export function resolveOwnStir(
   const applied: OwnStirApplied[] = [];
   for (const [key, a] of Object.entries(items)) {
     const o = byKey.get(key);
-    if (!o || o.stir) continue; // row gone from the registry, or the workbook gave it a STIR since
-    applied.push({ key, region: o.region, district: o.district, name: o.name, tin: a.tin, label: a.label, mode: a.mode, at: a.at, billing: billing.get(a.tin) ?? null });
+    // row gone from the registry, or the workbook has moved its STIR on since
+    if (!o || (o.stir ?? null) !== (a.from ?? null)) continue;
+    applied.push({ key, region: o.region, district: o.district, name: o.name, tin: a.tin, label: a.label, mode: a.mode, at: a.at, billing: billing.get(a.tin) ?? null, from: a.from ?? null });
   }
   const pending: OwnStirPending[] = matches
     .filter((m) => !items[m.key])
@@ -357,5 +410,5 @@ export function resolveOwnStir(
       const o = byKey.get(m.key)!;
       return { ...m, region: o.region, district: o.district, name: o.name };
     });
-  return { orgs: applyAssign(base, assign), assign, grew, applied, pending };
+  return { orgs: applyAssign(base, assign), assign, grew, applied, pending, retired: retiredOf(assign.items) };
 }

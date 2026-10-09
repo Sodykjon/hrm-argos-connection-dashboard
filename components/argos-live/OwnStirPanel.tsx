@@ -119,7 +119,10 @@ export function OwnStirPanel({ applied, pending }: { applied: OwnStirApplied[]; 
                   <td className="px-3 py-1.5 text-ink-soft sm:pl-4">{regionLabel(m.region, lang)}</td>
                   <td className="px-3 py-1.5 text-ink-soft">{m.district ?? "—"}</td>
                   <td className="px-3 py-1.5">{m.name}</td>
-                  <td className="tnum px-3 py-1.5">{m.tin}</td>
+                  <td className="tnum px-3 py-1.5">
+                    {m.tin}
+                    {m.from && <div className="whitespace-nowrap text-[0.72rem] text-ink-faint">{A.ownWas(m.from)}</div>}
+                  </td>
                   <td className="px-3 py-1.5 text-ink-soft">{m.label}</td>
                   <td className="whitespace-nowrap px-3 py-1.5">{billing(m.billing)}</td>
                   <td className="px-3 py-1.5 text-[0.75rem] text-ink-soft">
@@ -169,7 +172,10 @@ export function OwnStirPanel({ applied, pending }: { applied: OwnStirApplied[]; 
                   <td className="px-3 py-1.5 text-ink-soft sm:pl-4">{regionLabel(a.region, lang)}</td>
                   <td className="px-3 py-1.5 text-ink-soft">{a.district ?? "—"}</td>
                   <td className="px-3 py-1.5">{a.name}</td>
-                  <td className="tnum px-3 py-1.5">{a.tin}</td>
+                  <td className="tnum px-3 py-1.5">
+                    {a.tin}
+                    {a.from && <div className="whitespace-nowrap text-[0.72rem] text-ink-faint">{A.ownWas(a.from)}</div>}
+                  </td>
                   <td className="px-3 py-1.5 text-ink-soft">{a.label}</td>
                   <td className="whitespace-nowrap px-3 py-1.5">{billing(a.billing)}</td>
                   <td className="px-3 py-1.5 text-[0.75rem] text-ink-soft">

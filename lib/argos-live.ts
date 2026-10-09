@@ -80,7 +80,9 @@ export type Reason =
  * confirmed it. `rejected`: per row, STIRs a person turned down (never offered again).
  */
 export interface StirAssign {
-  items: Record<string, { tin: string; mode: "auto" | "approved"; at: string; label: string }>;
+  // from: the registry STIR the row had when it was decided (null = none); the assignment holds
+  // only while the workbook still gives the row that STIR
+  items: Record<string, { tin: string; mode: "auto" | "approved"; at: string; label: string; from?: string | null }>;
   rejected: Record<string, string[]>;
 }
 
@@ -97,15 +99,16 @@ function ddmmyyyy(iso: string): string {
 }
 
 /**
- * The registry as the dashboard counts it: a STIR-less row with a stored assignment takes that STIR.
- * It then counts as a connected row of the registry («reestr: ulangan»), so a later billing switch-off
- * shows it as switched off, not as «just added». A row the workbook already gives a STIR is left alone.
+ * The registry as the dashboard counts it: a row with a stored assignment takes that STIR, as long as
+ * the workbook still gives the row the STIR it was decided on. It then counts as a connected row of
+ * the registry («reestr: ulangan»), so a later billing switch-off shows it as switched off, not as
+ * «just added».
  */
 export function applyAssign(base: readonly BaseOrg[], assign: StirAssign): BaseOrg[] {
   return base.map((o) => {
-    const a = !o.stir ? assign.items[orgKey(o)] : undefined;
-    if (!a) return o;
-    const old = /eski: (\d+)/.exec(o.note ?? "")?.[1];
+    const a = assign.items[orgKey(o)];
+    if (!a || (a.from ?? null) !== (o.stir ?? null)) return o;
+    const old = a.from ?? /eski: (\d+)/.exec(o.note ?? "")?.[1];
     const keep = (o.note ?? "")
       .split("·")
       .map((x) => x.trim())

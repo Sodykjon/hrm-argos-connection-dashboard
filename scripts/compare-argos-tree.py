@@ -62,10 +62,12 @@ LATREG = {
 
 
 def tree_region(row):
-    txt = " ".join(row["path"] + [row["label"]]).lower()
-    for key, reg, _ in REGIONS:
-        if key in txt:
-            return reg
+    """The parents name the region first; the org's own name only when they don't
+    («пункт имени Алишера Навои» in Guliston is not in Navoiy)."""
+    for txt in (" ".join(row["path"]).lower(), row["label"].lower()):
+        for key, reg, _ in REGIONS:
+            if key in txt:
+                return reg
     return None
 
 
@@ -82,14 +84,14 @@ def base_region(o):
 
 def kind(name):
     n = lat(name)
-    if "sanitar" in n:
+    if "sanitar" in n and "epidem" in n:  # not «первичной медико-санитарной помощи» polyclinics
         return "ses"
     if (("semeyn" in n and "punkt" in n) or "punkt semeyn" in n or "shifokorlik punkt" in n or "kabinet semeyn" in n
-            or re.search(r"oshp", n) or "vrachebn" in n or ("semeyn" in n and "medisinsk" in n and "sentr" in n)):
+            or re.search(r"\boshp\b", n) or "vrachebn" in n or ("semeyn" in n and "medisinsk" in n and "sentr" in n)):
         return "oshp"
     if "mnogoprofil" in n or "kop tarmokli" in n or "kotarmokli" in n or "sentralnaya poliklin" in n:
         return "ktmp"
-    if ("semeyn" in n and "poliklin" in n) or "oilaviy poliklin" in n or "oilaviy poli" in n or re.search(r"op", n):
+    if ("semeyn" in n and "poliklin" in n) or "oilaviy poliklin" in n or "oilaviy poli" in n or re.search(r"\bop\b", n):
         return "op"
     if "medisinsk" in n and "obedinen" in n or "tibbiyot birlashma" in n:
         return "ttb"
@@ -154,7 +156,7 @@ def city(name):
     n = lat(name)
     if re.search(r"rayon|tuman", n):
         return False
-    return True if re.search(r"gorod|shahar|shahri", n) else None
+    return True if re.search(r"gorod|shahar|shahri\b", n) else None
 
 
 def district_skel(text):

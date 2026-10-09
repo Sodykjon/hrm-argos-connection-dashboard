@@ -33,7 +33,7 @@ export async function POST(request: Request) {
     // billing on are kept from now on (lib/argos-match.ts); weak ones wait on /argos-jonli.
     const own = resolveOwnStir(BASE.orgs, BASE.ignoreStir ?? [], tree.rows, await getStirAssign(), tree.at);
     if (own.grew) await putStirAssign(own.assign);
-    const r = compute(own.orgs, tree, BASE.ignoreStir);
+    const r = compute(own.orgs, tree, [...(BASE.ignoreStir ?? []), ...own.retired]);
     const out = await publishLiveTree(tree, {
       at: tree.at,
       date: tashkentDate(tree.at),

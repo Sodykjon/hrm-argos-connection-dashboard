@@ -36,7 +36,7 @@ export async function getLive(): Promise<LiveData | null> {
   return {
     tree,
     manifest,
-    result: compute(own.orgs, tree, BASE.ignoreStir),
+    result: compute(own.orgs, tree, [...(BASE.ignoreStir ?? []), ...own.retired]),
     prevAt: prev?.at ?? null,
     changes: prev ? changedSince(own.orgs, prev, tree) : [],
     own: { applied: own.applied, pending: own.pending },

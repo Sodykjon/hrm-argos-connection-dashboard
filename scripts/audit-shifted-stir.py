@@ -38,7 +38,7 @@ def city(name):
     n = lat(name)
     if re.search(r"tuman|rayon", n):
         return False
-    return True if re.search(r"gorod|shahar|shahri", n) else None
+    return True if re.search(r"gorod|shahar|shahri\b", n) else None
 
 
 def bdist(o):
