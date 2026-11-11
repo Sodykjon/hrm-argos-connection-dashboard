@@ -110,6 +110,9 @@ export interface CompletionManifestEntry {
   url: string;
   overall: CompletionOverall;
   regions: CompletionRegionStat[];
+  /** "xodim": figures over the orgs with staff only (lib/completion-staff.ts, from 11.11.2026). */
+  rule?: "xodim";
+  noStaff?: number; // orgs left out under that rule
 }
 
 export interface CompletionManifest {

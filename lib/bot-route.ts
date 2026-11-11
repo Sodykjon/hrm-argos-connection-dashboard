@@ -29,9 +29,9 @@ export interface TreeMeta {
 
 /** The latest completion file as /toldirilish shows it; null while only the demo seed exists. */
 async function getCompletion(): Promise<CompletionData | null> {
-  const { snapshot, isSeed } = await getCompletionView();
+  const { snapshot, isSeed, noStaffStirs } = await getCompletionView();
   if (isSeed) return null;
-  return { sana: snapshot.date, overall: snapshot.overall, regions: snapshot.regions, orgs: snapshot.orgs };
+  return { sana: snapshot.date, overall: snapshot.overall, regions: snapshot.regions, orgs: snapshot.orgs, xodimYoq: noStaffStirs };
 }
 
 /** Token check + live data (+ the completion file, null when none); `fn` builds the answer. */

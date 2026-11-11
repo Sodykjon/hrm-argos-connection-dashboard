@@ -44,11 +44,13 @@ export function CompletionTrend({
           date: h.date,
           avg: h.overall.avg as number | null,
           orgCount: h.overall.orgCount,
+          rule: h.rule === "xodim",
+          noStaff: h.noStaff ?? 0,
         };
       }
       const r = h.regions.find((x) => x.name === scope);
       // A region absent from this snapshot is a gap, not a real 0%.
-      return { date: h.date, avg: r ? r.avg : null, orgCount: r?.orgCount ?? 0 };
+      return { date: h.date, avg: r ? r.avg : null, orgCount: r?.orgCount ?? 0, rule: h.rule === "xodim", noStaff: 0 };
     });
   }, [history, scope]);
 
@@ -67,7 +69,7 @@ export function CompletionTrend({
           const val = p.avg == null ? "—" : fmtPct(p.avg);
           return `${fmtDate(p.date)}<br/>${S.map.completion}: <b>${val}</b><br/>${
             S.map.orgs
-          }: ${fmtInt(p.orgCount)}`;
+          }: ${fmtInt(p.orgCount)}${p.noStaff ? `<br/>${S.completion.noStaffTip(fmtInt(p.noStaff))}` : ""}`;
         },
       },
       xAxis: {
@@ -115,7 +117,18 @@ export function CompletionTrend({
               fontFamily: FONT_MONO,
               fontSize: 10,
             },
-            data: [{ yAxis: 100 }],
+            data: [
+              { yAxis: 100 },
+              // the day completion started counting only orgs with staff: the jump is the rule, not the work
+              ...points
+                .map((p, i) => ({ p, i }))
+                .filter(({ p, i }) => p.rule && (i === 0 || !points[i - 1].rule))
+                .map(({ i }) => ({
+                  xAxis: i,
+                  lineStyle: { color: ct.axisLabel, type: "dotted" as const, width: 1.2 },
+                  label: { formatter: S.completion.ruleMark, position: "insideEndTop" as const, color: ct.axisLabel, fontFamily: FONT_MONO, fontSize: 10 },
+                })),
+            ],
           },
         },
       ],

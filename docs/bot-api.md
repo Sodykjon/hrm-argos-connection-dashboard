@@ -78,6 +78,9 @@ daraxtda bor, billing hali yoqilmagan — ulanmagan), `override` (qo'lda belgila
 - `toldirish` — ma'lumotlar to'ldirilish darajasi: `foiz` (0–100, bir kasr xona) va `sana` (fayl
   sanasi, ISO). `null` — tashkilotda STIR yo'q yoki uning STIR'i to'ldirish faylida yo'q.
   Bitta STIR ostidagi bir nechta reestr qatori bir xil qiymat oladi.
+  `xodimYoq: true` — tashkilotda hali xodim yo'q (masalan, xodimlari TTB'da qolgan poliklinika):
+  `foiz` 0, lekin u to'ldirish jamlamalariga (o'rtacha, 0%, 50% dan kam, `toldirish` ro'yxati)
+  kirmaydi; ARGOS'da xodim paydo bo'lgan kundan kiradi. Xodimlar sonini xatcho'p har kuni oladi.
 - `izoh` — tashkilotga yozilgan izoh: `matn` va `sana` (oxirgi saqlangan vaqt, ISO, UTC). `null` —
   izoh yo'q. Saytdagi «Изоҳ» ustuni bilan bir xil: saytda yozilgani API'da, API'da yozilgani saytda
   ko'rinadi. Har tashkilotda bitta izoh, tarix saqlanmaydi. `/ozgarishlar` yozuvlarida ham bor.

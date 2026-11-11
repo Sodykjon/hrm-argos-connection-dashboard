@@ -21,6 +21,7 @@ export function topRegion(region: string): string {
 
 export interface PlacedOrg extends CompletionOrg {
   bucket: string; // the CSV's own 17-way bucket, kept for the STIR-less fallback
+  noStaff?: true; // no staff at the org yet (lib/completion-staff.ts): shown, not counted
 }
 
 function stat(name: string, list: { completion: number }[]): CompletionRegionStat {
@@ -82,6 +83,7 @@ export interface CNode {
   zero: number;
   below50: number;
   noData: number; // registry rows the completion file has no figure for
+  noStaff: number; // orgs with no staff yet: shown, outside avg / 0% / below 50%
 }
 
 export interface COrg {
@@ -91,6 +93,7 @@ export interface COrg {
   role?: TreeOrg["role"];
   /** Other registry rows under the same STIR: one ARGOS organisation, one figure, shown once. */
   units?: string[];
+  noStaff?: true;
 }
 
 export interface CBlock extends CNode {
@@ -112,13 +115,14 @@ export interface CRegion extends CNode {
 }
 
 export function node(orgs: COrg[]): CNode {
-  const pcts = orgs.map((o) => o.pct).filter((p): p is number => p !== null);
+  const pcts = orgs.filter((o) => !o.noStaff).map((o) => o.pct).filter((p): p is number => p !== null);
   return {
     count: orgs.length,
     avg: pcts.length ? pcts.reduce((s, p) => s + p, 0) / pcts.length : 0,
     zero: pcts.filter((p) => p === 0).length,
     below50: pcts.filter((p) => p < 0.5).length,
-    noData: orgs.length - pcts.length,
+    noData: orgs.filter((o) => o.pct === null).length,
+    noStaff: orgs.filter((o) => o.noStaff && o.pct !== null).length,
   };
 }
 
@@ -158,6 +162,7 @@ export function completionTree(orgs: PlacedOrg[], registry?: TreeRegion[]): CReg
               pct: c ? c.completion : null,
               ...(t.role ? { role: t.role } : {}),
               ...(units.length ? { units } : {}),
+              ...(c?.noStaff ? { noStaff: true as const } : {}),
             });
           }
           return res;
@@ -181,7 +186,7 @@ export function completionTree(orgs: PlacedOrg[], registry?: TreeRegion[]): CReg
     if (used.has(o)) continue;
     const key = o.region === REPUBLIC && o.bucket !== REPUBLIC ? o.bucket : "";
     const m = rest.get(o.region) ?? new Map<string, COrg[]>();
-    m.set(key, [...(m.get(key) ?? []), { name: o.name, stir: o.stir ?? null, pct: o.completion }]);
+    m.set(key, [...(m.get(key) ?? []), { name: o.name, stir: o.stir ?? null, pct: o.completion, ...(o.noStaff ? { noStaff: true as const } : {}) }]);
     rest.set(o.region, m);
   }
   const placed = out.size > 0;

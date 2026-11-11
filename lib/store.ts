@@ -219,6 +219,7 @@ export interface CompletionPutResult {
  */
 export async function publishCompletion(
   snapshot: CompletionSnapshot,
+  meta?: Pick<CompletionManifestEntry, "rule" | "noStaff">,
 ): Promise<CompletionPutResult> {
   const manifest = (await getCompletionManifest()) ?? {
     latestUrl: "",
@@ -231,6 +232,7 @@ export async function publishCompletion(
     url: K.compSnapshot,
     overall: snapshot.overall,
     regions: snapshot.regions,
+    ...(meta?.rule ? { rule: meta.rule, noStaff: meta.noStaff ?? 0 } : {}),
   };
   const kept = manifest.snapshots.filter((s) => s.date !== snapshot.date);
   const snapshots = [...kept, entry].sort((a, b) =>

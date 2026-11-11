@@ -9,7 +9,7 @@ import { CompletionDistribution } from "@/components/completion/CompletionDistri
 import { CompletionTrend } from "@/components/completion/CompletionTrend";
 import { CompletionTree } from "@/components/completion/CompletionTree";
 import { Reveal, RevealGroup, RevealItem } from "@/components/motion/Reveal";
-import { fmtDate, fmtPct, toPct, rampCss } from "@/lib/format";
+import { fmtDate, fmtInt, fmtPct, toPct, rampCss } from "@/lib/format";
 import { CENTRAL } from "@/lib/regions";
 import { getS } from "@/lib/i18n/server";
 
@@ -98,6 +98,11 @@ export default async function CompletionPage() {
           </RevealItem>
         </RevealGroup>
       </section>
+      {view.noStaff > 0 && view.staffAt && (
+        <p className="-mt-2 text-[0.78rem] text-ink-soft">
+          {S.completion.noStaffNote(fmtInt(view.noStaff), fmtDate(view.staffAt.slice(0, 10)))}
+        </p>
+      )}
 
       {/* central apparatus highlight */}
       <Reveal>

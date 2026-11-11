@@ -63,11 +63,14 @@ export interface CompletionData {
   overall: CompletionOverall;
   regions: CompletionRegionStat[];
   orgs: readonly { name: string; stir?: string; region: string; completion: number }[];
+  /** STIRs with no staff yet (lib/completion-staff.ts): outside `orgs` and every figure, marked per org. */
+  xodimYoq?: ReadonlySet<string>;
 }
 
 export interface BotCompletion {
   foiz: number; // 0..100, one decimal
   sana: string;
+  xodimYoq?: true; // no staff at the org yet: not counted in any average until staff appear
 }
 
 export interface BotCompletionStat {
@@ -96,6 +99,7 @@ function byStirOf(c: CompletionData): Map<string, number> {
 /** A registry row's completion: null without a file, a STIR, or that STIR in the file. */
 export function orgCompletion(stir: string | null, c?: CompletionData | null): BotCompletion | null {
   if (!c || !stir) return null;
+  if (c.xodimYoq?.has(stir)) return { foiz: 0, sana: c.sana, xodimYoq: true };
   const v = byStirOf(c).get(stir);
   return v === undefined ? null : { foiz: pct(v), sana: c.sana };
 }

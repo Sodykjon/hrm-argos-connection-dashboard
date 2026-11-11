@@ -8,10 +8,10 @@ import { regionLabel, regionSlug } from "@/lib/regions";
 import { useLang, useS } from "@/lib/i18n/client";
 
 type Sort = "low" | "high" | "zero";
-type Filter = "all" | "zero" | "below50" | "full" | "noData";
+type Filter = "all" | "zero" | "below50" | "full" | "noStaff" | "noData";
 
 const SEP = "\u0000";
-const COLS = 6;
+const COLS = 7;
 const ORDER: Record<Sort, (a: CNode, b: CNode) => number> = {
   low: (a, b) => a.avg - b.avg || b.count - a.count,
   high: (a, b) => b.avg - a.avg || b.count - a.count,
@@ -43,9 +43,10 @@ export function CompletionTree({ regions, single }: { regions: CRegion[]; single
   const counts: Record<Filter, number> = useMemo(
     () => ({
       all: all.length,
-      zero: all.filter((o) => o.pct === 0).length,
-      below50: all.filter((o) => o.pct !== null && o.pct < 0.5).length,
-      full: all.filter((o) => o.pct !== null && o.pct >= 1).length,
+      zero: all.filter((o) => !o.noStaff && o.pct === 0).length,
+      below50: all.filter((o) => !o.noStaff && o.pct !== null && o.pct < 0.5).length,
+      full: all.filter((o) => !o.noStaff && o.pct !== null && o.pct >= 1).length,
+      noStaff: all.filter((o) => o.noStaff && o.pct !== null).length,
       noData: all.filter((o) => o.pct === null).length,
     }),
     [all],
@@ -54,13 +55,16 @@ export function CompletionTree({ regions, single }: { regions: CRegion[]; single
   const view = useMemo(() => {
     const keep = (o: COrg, where: string) =>
       (filter === "all" ||
-        (filter === "zero"
-          ? o.pct === 0
-          : filter === "below50"
-            ? o.pct !== null && o.pct < 0.5
-            : filter === "full"
-              ? o.pct !== null && o.pct >= 1
-              : o.pct === null)) &&
+        (filter === "noData"
+          ? o.pct === null
+          : filter === "noStaff"
+            ? !!o.noStaff && o.pct !== null
+            : !o.noStaff &&
+              (filter === "zero"
+                ? o.pct === 0
+                : filter === "below50"
+                  ? o.pct !== null && o.pct < 0.5
+                  : o.pct !== null && o.pct >= 1))) &&
       (!needle ||
         fold(o.name).includes(needle) ||
         (o.units ?? []).some((u) => fold(u).includes(needle)) ||
@@ -120,6 +124,7 @@ export function CompletionTree({ regions, single }: { regions: CRegion[]; single
     { key: "zero", label: T.zero, tone: "text-un" },
     { key: "below50", label: T.below50, tone: "text-un" },
     { key: "full", label: T.full, tone: "text-ul" },
+    ...(counts.noStaff ? [{ key: "noStaff" as const, label: T.noStaff, tone: "text-ink-faint" }] : []),
     ...(counts.noData ? [{ key: "noData" as const, label: T.noData, tone: "text-ink-faint" }] : []),
   ];
 
@@ -248,6 +253,7 @@ export function CompletionTree({ regions, single }: { regions: CRegion[]; single
               <th className="tnum w-[170px] px-3 py-2.5 text-right font-medium">{T.colAvg}</th>
               <th className="tnum px-3 py-2.5 text-right font-medium">{T.colZero}</th>
               <th className="tnum px-3 py-2.5 text-right font-medium">{T.colBelow50}</th>
+              <th className="tnum px-3 py-2.5 text-right font-medium">{T.colNoStaff}</th>
               <th className="tnum px-3 py-2.5 text-right font-medium sm:pr-4">{T.colNoData}</th>
             </tr>
           </thead>
@@ -301,6 +307,7 @@ function Cells({ c }: { c: CNode }) {
       </td>
       <td className={`tnum px-3 py-2 text-right ${c.zero > 0 ? "font-medium text-un" : "text-ink-faint"}`}>{fmtInt(c.zero)}</td>
       <td className={`tnum px-3 py-2 text-right ${c.below50 > 0 ? "text-un" : "text-ink-faint"}`}>{fmtInt(c.below50)}</td>
+      <td className="tnum px-3 py-2 text-right text-ink-faint">{c.noStaff ? fmtInt(c.noStaff) : "—"}</td>
       <td className="tnum px-3 py-2 text-right text-ink-faint sm:pr-4">{c.noData ? fmtInt(c.noData) : "—"}</td>
     </>
   );
@@ -391,7 +398,7 @@ function OrgTable({ orgs, depth }: { orgs: COrg[]; depth: 0 | 1 | 2 | 3 }) {
           {orgs.map((o, i) => {
             const color = o.pct === null ? undefined : rampCss(o.pct);
             return (
-              <tr key={i} className={`border-b border-line-soft align-top last:border-b-0 ${o.pct === 0 ? "bg-un-soft/45" : ""}`}>
+              <tr key={i} className={`border-b border-line-soft align-top last:border-b-0 ${o.pct === 0 && !o.noStaff ? "bg-un-soft/45" : ""}`}>
                 <td className="tnum px-3 py-1.5 text-right text-ink-faint">{i + 1}</td>
                 <td className="px-3 py-1.5">
                   <div
@@ -418,8 +425,10 @@ function OrgTable({ orgs, depth }: { orgs: COrg[]; depth: 0 | 1 | 2 | 3 }) {
                 </td>
                 <td className="tnum whitespace-nowrap px-3 py-1.5 text-ink-soft">{o.stir ?? "—"}</td>
                 <td className="px-3 py-1.5 sm:pr-4">
-                  {o.pct === null ? (
-                    <div className="text-right text-[0.75rem] text-ink-faint">{T.noData}</div>
+                  {o.pct === null || o.noStaff ? (
+                    <div className="text-right text-[0.75rem] text-ink-faint" title={o.noStaff ? T.noStaffHint : undefined}>
+                      {o.noStaff ? T.noStaff : T.noData}
+                    </div>
                   ) : (
                     <div className="flex items-center justify-end gap-2">
                       <span className="hidden h-1.5 w-[72px] overflow-hidden rounded-full bg-line-soft sm:block" aria-hidden>
