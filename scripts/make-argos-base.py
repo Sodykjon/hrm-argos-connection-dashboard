@@ -72,7 +72,7 @@ ap.add_argument("--overrides", default="scripts/argos-overrides.json")
 ap.add_argument("--aliases", default="scripts/argos-district-aliases.json")
 ap.add_argument("--out", default="data/argos-live-base.json")
 ap.add_argument("--expected")
-ap.add_argument("--uz-names", default="scripts/argos-nomlar-uz.json")
+ap.add_argument("--uz-names", default="data/argos-nomlar-uz.json")
 a = ap.parse_args()
 
 ov = json.load(open(a.overrides, encoding="utf-8"))

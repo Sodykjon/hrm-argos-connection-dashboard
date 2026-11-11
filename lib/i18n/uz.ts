@@ -208,6 +208,9 @@ export const UZ = {
       colOrg: "Ташкилот",
       colStir: "СТИР",
       colPct: "Тўлдирилиш",
+      colNoData: "Маълумот йўқ",
+      noData: "Маълумот йўқ",
+      units: (n: number) => `Шу СТИРда яна ${n} та бўлинма`,
     },
     title: "Ходимлар маълумотлари тўлдирилиш даражаси",
     subtitle:

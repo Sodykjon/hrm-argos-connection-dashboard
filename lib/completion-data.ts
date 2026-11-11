@@ -6,6 +6,10 @@ import { getCompletionHistory, getLatestCompletion } from "./data";
 import { getLive, liveTree } from "./argos-live-data";
 import { completionTree, regroup, regroupDay, type CRegion, type PlacedOrg } from "./completion-tree";
 import type { CompletionManifestEntry, CompletionSnapshot } from "./types";
+import uzNames from "@/data/argos-nomlar-uz.json";
+
+// ARGOS's Uzbek (Latin) names by STIR (scripts/make-argos-uz-names.py): the CSV carries the Russian label.
+const UZ: Record<string, string> = uzNames.names;
 
 export interface CompletionView {
   snapshot: CompletionSnapshot & { orgs: PlacedOrg[] };
@@ -30,7 +34,10 @@ export const getCompletionView = cache(async (): Promise<CompletionView> => {
   }
   const raw: CompletionSnapshot = {
     ...stored,
-    orgs: stored.orgs.map((o) => (o.stir ? o : { ...o, ...(byLabel.get(o.name.trim()) ? { stir: byLabel.get(o.name.trim())! } : {}) })),
+    orgs: stored.orgs.map((o) => {
+      const stir = o.stir || byLabel.get(o.name.trim()) || undefined;
+      return { ...o, ...(stir ? { stir } : {}), ...(stir && UZ[stir] ? { name: UZ[stir] } : {}) };
+    }),
   };
   const regionOf = new Map<string, string>();
   for (const o of live?.result.orgs ?? []) if (o.stir && !regionOf.has(o.stir)) regionOf.set(o.stir, o.region);

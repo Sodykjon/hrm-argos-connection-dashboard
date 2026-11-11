@@ -1,5 +1,5 @@
 """
-ARGOS'dagi o'zbekcha (lotin) nomlar → scripts/argos-nomlar-uz.json (STIR → nom).
+ARGOS'dagi o'zbekcha (lotin) nomlar → data/argos-nomlar-uz.json (STIR → nom).
 
 Kirish: hrm.argos.uz GetSpInstitutionTreeV2 javobi «Accept-Language: uz-Latn-UZ» sarlavhasi bilan olingan,
         [tin, billing, label, parentTin] qatorlariga yig'ilgan JSON ({"at", "rows"}).
@@ -48,7 +48,7 @@ def main():
             skipped += 1
     out = {"source": "hrm.argos.uz GetSpInstitutionTreeV2 (Accept-Language: uz-Latn-UZ)",
            "at": src.get("at"), "names": dict(sorted(names.items()))}
-    with open("scripts/argos-nomlar-uz.json", "w", encoding="utf-8") as f:
+    with open("data/argos-nomlar-uz.json", "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
         f.write("\n")
     print("nomlar", len(names), "kirillcha (olinmadi)", skipped)

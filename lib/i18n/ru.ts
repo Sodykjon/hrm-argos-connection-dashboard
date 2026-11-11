@@ -207,6 +207,9 @@ export const RU = {
       colOrg: "Организация",
       colStir: "ИНН",
       colPct: "Заполнение",
+      colNoData: "Нет данных",
+      noData: "Нет данных",
+      units: (n: number) => `Ещё подразделений под этим ИНН: ${n}`,
     },
     title: "Уровень заполнения данных сотрудников",
     subtitle:
