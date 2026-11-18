@@ -174,7 +174,8 @@ for sn in REGION:
             seen.add(k)
         if k in RENAME:
             seen.add(k)
-            keep.append(f"Eski nomi: {name}")
+            if RENAME[k] != name:
+                keep.append(f"Eski nomi: {name}")
             name = RENAME[k]
         out.append({
             "region": REGION[row_sheet], "district": district, "hudud": hudud,
@@ -183,7 +184,7 @@ for sn in REGION:
             "pay": float(pay) if isinstance(pay, (int, float)) else None,
             "sub": SUB[k] if k in SUB else s(w.cell(r, C_SUB).value) or None,
             "note": " · ".join(keep) or None,
-            "_raw": raw_group, "_sheet": row_sheet, "_renamed": k in RENAME,
+            "_raw": raw_group, "_sheet": row_sheet, "_renamed": k in RENAME, "_moved": k in GURUH,
             **({"awaitBilling": True} if xat else {}),
         })
         expected_status.append(status)
@@ -233,11 +234,13 @@ for (name, stir), info in removed_info.items():
 # Group order = the workbook's, a merged group sitting where its canonical spelling sits
 # (or where its first variant sits when no row uses the canonical spelling).
 def group_rank(sheet_orgs):
-    raw = list(dict.fromkeys(o["_raw"] for o in sheet_orgs))
+    # a group sits where the workbook has it, not where a row moved into it came from
+    own = list(dict.fromkeys(o["_raw"] for o in sheet_orgs if not o.get("_moved")))
+    raw = list(dict.fromkeys(own + [o["_raw"] for o in sheet_orgs]))
     rank = {}
     for i, g in enumerate(raw):
         canon = aliases.get(sheet_orgs[0]["_sheet"], {}).get(g, g)
-        rank.setdefault(canon, raw.index(canon) if canon in raw else i)
+        rank.setdefault(canon, own.index(canon) if canon in own else i)
     return rank
 
 ordered = []
@@ -245,12 +248,13 @@ for sn in REGION:
     rows_ = [o for o in out if o["_sheet"] == sn]
     if rows_:
         rk = group_rank(rows_)
-        ordered += sorted(rows_, key=lambda o: rk[o["district"]])
+        ordered += sorted(rows_, key=lambda o: (rk[o["district"]], o.get("_moved", False)))
 idx = {id(o): i for i, o in enumerate(out)}
 expected_status = [expected_status[idx[id(o)]] for o in ordered]
 out = ordered
 for o in out:
     del o["_raw"], o["_sheet"]
+    o.pop("_moved", None)
 
 # Names as ARGOS has them in Uzbek (Latin) — scripts/make-argos-uz-names.py. Only where the STIR is the
 # row's own (one registry row per STIR) and no explicit «rename» decided otherwise; the workbook's
