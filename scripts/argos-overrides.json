@@ -502,6 +502,13 @@
    "207335577",
    "Reestrdan olib tashlandi (foydalanuvchi soʻrovi)",
    "17.11.2026"
+  ],
+  [
+   "Fargʻona",
+   "Viloyat maxsus tibbiy taʼminot bazasi",
+   "200147182",
+   "Reestrdan olib tashlandi (foydalanuvchi soʻrovi)",
+   "18.11.2026"
   ]
  ],
  "exclude": [
@@ -2659,12 +2666,6 @@
   ],
   [
    "Fargʻona",
-   "Viloyat maxsus tibbiy taʼminot bazasi",
-   "200147182",
-   "Viloyat darajasidagi muassasalar"
-  ],
-  [
-   "Fargʻona",
    "Fargʻona viloyat patalogonatomiya byurosi",
    "203222974",
    "Viloyat darajasidagi muassasalar"
@@ -2691,7 +2692,9 @@
    "Fargʻona",
    "Fargʻona Jamoat salomatligi tibbiyot instituti",
    "202600504",
-   "Viloyat darajasidagi muassasalar"
+   "Vazirlikka bevosita boʻysunuvchilar",
+   "Respublika markazlari",
+   "Fargʻona viloyati"
   ],
   [
    "Fargʻona",
@@ -2714,6 +2717,14 @@
    "Dermatovenerologiya",
    "Respublika markazlari",
    "Xorazm viloyati"
+  ],
+  [
+   "Fargʻona",
+   "Fargʻona jamoat salomatligi tibbiyot instituti koʻp tarmoqli klinikasi",
+   "200145154",
+   "Vazirlikka bevosita boʻysunuvchilar",
+   "Respublika markazlari",
+   "Fargʻona viloyati"
   ]
  ],
  "_izoh_28_10_b": "28.10.2026 (foydalanuvchi): Chiroqchi 60-sonli OP STIR xatosi (344865018 → ARGOS’dagi 311865018); Fargʻona — Quvasoy yuqumli kasalliklar shifoxonasi (tugatilgan) va Lashkar OSHP (Pastki Muyan tarkibida), Beshariq 10 ta OSHP (OP/KTMP tarkibida — xodimlar izohi bo‘yicha) chiqarildi; Beshariq guruhidagi 12 ta viloyat muassasasi «Viloyat darajasidagi muassasalar»ga o‘tdi.",
@@ -2729,9 +2740,16 @@
    "Xorazm viloyati teri-tanosil kasalliklari dispanseri",
    "202013094",
    "Bosh markaz: Dermatovenerologiya"
+  ],
+  [
+   "Fargʻona",
+   "Fargʻona jamoat salomatligi tibbiyot instituti koʻp tarmoqli klinikasi",
+   "200145154",
+   "Fargʻona Jamoat salomatligi tibbiyot instituti"
   ]
  ],
  "_izoh_28_10_c": "28.10.2026 (foydalanuvchi): Beshariq «Ona va bola» sanatoriyasi bo‘ysunuvi «Viloyat SSB» (TTB tarkibiga kirmaydi).",
  "_izoh_29_10": "29.10.2026 (foydalanuvchi): Asaka tuman SSB — ARGOS’dagi ruscha qator (200283276) «Asaka tuman sogʻliqni saqlash boʻlimi» deb nomlandi, eski qator (312239880) chiqarildi.",
- "_izoh_13_11": "13.11.2026 (foydalanuvchi): Respublika ixtisoslashtirilgan dermatovenerologiya va kosmetologiya ilmiy-amaliy tibbiyot markazi Xorazm filiali (202013094) Xorazm «Viloyat darajasidagi muassasalar»dan respublika «Dermatovenerologiya» guruhiga (Bosh markaz: Dermatovenerologiya) o‘tkazildi."
+ "_izoh_13_11": "13.11.2026 (foydalanuvchi): Respublika ixtisoslashtirilgan dermatovenerologiya va kosmetologiya ilmiy-amaliy tibbiyot markazi Xorazm filiali (202013094) Xorazm «Viloyat darajasidagi muassasalar»dan respublika «Dermatovenerologiya» guruhiga (Bosh markaz: Dermatovenerologiya) o‘tkazildi.",
+ "_izoh_18_11": "18.11.2026 (foydalanuvchi): Fargʻona viloyati maxsus tibbiy taʼminot bazasi (200147182) reestrdan chiqarildi; Fargʻona Jamoat salomatligi tibbiyot instituti (202600504) va uning koʻp tarmoqli klinikasi (200145154, institutga boʻysunadi) Fargʻona «Viloyat darajasidagi muassasalar»dan respublika «Vazirlikka bevosita boʻysunuvchilar» guruhiga oʻtkazildi."
 }
