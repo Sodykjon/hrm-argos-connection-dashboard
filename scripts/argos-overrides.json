@@ -516,6 +516,20 @@
    "302973892",
    "Tugatilgan (likvidatsiya)",
    "18.11.2026"
+  ],
+  [
+   "Respublika markazlari",
+   "Toshkent tibbiyot akademiyasi",
+   "200845984",
+   "Reestrdan olib tashlandi (foydalanuvchi soʻrovi)",
+   "18.11.2026"
+  ],
+  [
+   "Respublika markazlari",
+   "Respublika Ftiziatriya va pulmonologiya markazi Toshkent viloyati filyali",
+   "",
+   "Reestrdan olib tashlandi (foydalanuvchi soʻrovi); soʻnggi nomi: Toshkent viloyati ftiziatriya va pulmonologiya dispanseri",
+   "18.11.2026"
   ]
  ],
  "exclude": [
@@ -2634,9 +2648,9 @@
   ],
   [
    "Respublika markazlari",
-   "Respublika Ftiziatriya va pulmonologiya markazi Toshkent viloyati filyali",
-   "",
-   "Toshkent viloyati ftiziatriya va pulmonologiya dispanseri"
+   "Toshkent tibbiyot akademiyasi koʻp tarmoqli klinikasi",
+   "306583877",
+   "Toshkent davlat tibbiyot universiteti koʻp tarmoqli klinikasi"
   ]
  ],
  "_izoh_28_10": "28.10.2026 (foydalanuvchi): Andijon — Izboskan 26/27/28/30-sonli OP va Xoʻjaobod A.Nabiyev→Koʻprikboshi, Ibn Sino→Etmishmergam, Madiyarov→Sanoatchi OSHP oʻz STIRini oldi; 05.10 da ARGOS nomi bilan qoʻshilgan ruscha dubl qatorlar chiqarildi. Jizzax — 6 ta qator roʻyxatdan chiqarildi (bolalar stomatologiyasi respublikaga tegishli, sil shifoxonasi narkologiya ostida ulangan).",
@@ -2758,5 +2772,6 @@
  "_izoh_28_10_c": "28.10.2026 (foydalanuvchi): Beshariq «Ona va bola» sanatoriyasi bo‘ysunuvi «Viloyat SSB» (TTB tarkibiga kirmaydi).",
  "_izoh_29_10": "29.10.2026 (foydalanuvchi): Asaka tuman SSB — ARGOS’dagi ruscha qator (200283276) «Asaka tuman sogʻliqni saqlash boʻlimi» deb nomlandi, eski qator (312239880) chiqarildi.",
  "_izoh_13_11": "13.11.2026 (foydalanuvchi): Respublika ixtisoslashtirilgan dermatovenerologiya va kosmetologiya ilmiy-amaliy tibbiyot markazi Xorazm filiali (202013094) Xorazm «Viloyat darajasidagi muassasalar»dan respublika «Dermatovenerologiya» guruhiga (Bosh markaz: Dermatovenerologiya) o‘tkazildi.",
- "_izoh_18_11": "18.11.2026 (foydalanuvchi): Fargʻona viloyati maxsus tibbiy taʼminot bazasi (200147182) reestrdan chiqarildi; Fargʻona Jamoat salomatligi tibbiyot instituti (202600504) va uning koʻp tarmoqli klinikasi (200145154, institutga boʻysunadi) Fargʻona «Viloyat darajasidagi muassasalar»dan respublika «Vazirlikka bevosita boʻysunuvchilar» guruhiga oʻtkazildi."
+ "_izoh_18_11": "18.11.2026 (foydalanuvchi): Fargʻona viloyati maxsus tibbiy taʼminot bazasi (200147182) reestrdan chiqarildi; Fargʻona Jamoat salomatligi tibbiyot instituti (202600504) va uning koʻp tarmoqli klinikasi (200145154, institutga boʻysunadi) Fargʻona «Viloyat darajasidagi muassasalar»dan respublika «Vazirlikka bevosita boʻysunuvchilar» guruhiga oʻtkazildi.",
+ "_izoh_18_11_b": "18.11.2026 (foydalanuvchi): Toshkent tibbiyot akademiyasi (200845984) va Toshkent viloyati ftiziatriya va pulmonologiya dispanseri (STIRsiz, 17.11 da qayta nomlangan) reestrdan chiqarildi; 306583877 klinika «Toshkent davlat tibbiyot universiteti koʻp tarmoqli klinikasi» deb qayta nomlandi."
 }
