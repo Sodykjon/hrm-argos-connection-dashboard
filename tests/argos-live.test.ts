@@ -75,11 +75,12 @@ test("national totals: workbook v6 + 16.10 additions − 22.10 removals and addi
   // Qashqadaryo regional psychiatric hospital (ochirilgan) removed — now a branch of the dispensary;
   // 17.11: Shahrisabz city polyclinic (ulanmagan, no STIR) removed — inside the city's association;
   // Xonqa Katta jirmiz OShP (ulanmagan, no STIR) and Ohangaron city medical association (ochirilgan)
-  // removed on request; 18.11: Farg'ona special medical supply base (ochirilgan) removed.
+  // removed on request; 18.11: Farg'ona special medical supply base (ochirilgan) and Yangiyo'l district
+  // dental polyclinic (ulanmagan, liquidated) removed.
   const { totals } = compute(base.orgs, excelTree, base.ignoreStir);
   assert.deepEqual(
     [totals.total, totals.ulangan, totals.ulanmagan, totals.ochirilgan],
-    [3850, 3496, 267, 87],
+    [3849, 3496, 266, 87],
   );
 });
 
@@ -130,11 +131,12 @@ test("removed and excluded rows count nowhere, not even as «in ARGOS, not in th
     "200666700", // Qashqadaryo regional psychiatric hospital, a dispensary branch now (16.11)
     "207335577", // Ohangaron city medical association, removed on request (17.11)
     "200147182", // Farg'ona special medical supply base, removed on request (18.11)
+    "302973892", // Yangiyo'l district dental polyclinic, liquidated (18.11)
   ];
   // + the old village-post STIRs that Guliston district's and Oqoltin's units left for their own (13.10)
   const retired = ["204308152", "204308169", "204308176", "204308184", "204308191", "204308224", "204308231", "204308248", "204308263", "204591516", "204591524", "204591555"];
   assert.deepEqual(base.ignoreStir, [...gone, ...retired].sort());
-  assert.equal(base.removed?.length, 63);
+  assert.equal(base.removed?.length, 64);
   assert.deepEqual(
     (base.excluded ?? []).map((e) => [e.name, e.reason]),
     [
@@ -187,7 +189,7 @@ const readTree = (f: string): TreeRow[] => readFileSync(new URL(f, import.meta.u
 const tree1005 = readTree("./fixtures/argos-tree-2026-10-05.txt");
 const tree1009 = readTree("./fixtures/argos-tree-2026-10-09.txt");
 
-test("09.10 ARGOS tree: 72 units carry their own STIR, shifted STIRs put back, 116 wait for their own (3 850 / 3 451 / 262 / 137)", () => {
+test("09.10 ARGOS tree: 72 units carry their own STIR, shifted STIRs put back, 116 wait for their own (3 849 / 3 451 / 261 / 137)", () => {
   // 05.10: the 05.10 tree gave exactly the workbook's 3 757 / 39 / 101 (before those fixes 3 718 / 50 / 97).
   // 09.10: 72 polyclinics/OShPs of Karakalpakstan and Guliston city, filed under their association's STIR,
   // are active in ARGOS under their own. The same 09.10 tree on the old registry gave 3 714 / 38 / 145 —
@@ -208,7 +210,7 @@ test("09.10 ARGOS tree: 72 units carry their own STIR, shifted STIRs put back, 1
   // → 3 874 / 3 453 / 278 / 143; 29.10: Asaka health department's old row (ulanmagan) removed
   // → 3 873 / 3 453 / 277 / 143; 16.11: Qashqadaryo regional psychiatric hospital (ochirilgan) removed.
   const r = compute(base.orgs, { at: "2026-10-09T05:28:51Z", rows: tree1009 }, base.ignoreStir);
-  assert.deepEqual([r.totals.total, r.totals.ulangan, r.totals.ulanmagan, r.totals.ochirilgan], [3850, 3451, 262, 137]);
+  assert.deepEqual([r.totals.total, r.totals.ulangan, r.totals.ulanmagan, r.totals.ochirilgan], [3849, 3451, 261, 137]);
   // every registry row is a named organisation; rows without a STIR are the 252 association units
   // and the 3 whose STIR was another unit's, all «ulanmagan» with the reason in the note — less the 39
   // units that turned up in ARGOS under their own STIR (13.10: Boyovut 21, Xorazm 32; not in this tree)
@@ -234,8 +236,8 @@ test("09.10 ARGOS tree: 72 units carry their own STIR, shifted STIRs put back, 1
   // the Xiva OPs had been filed under (Guliston district's 10 new STIRs of 09.10 are all in the registry
   // since 13.10)
   assert.equal(r.extraInTree.length, 35);
-  // 3 550 distinct STIRs + 116 units' own (13.10) − 12 retired village-post STIRs + 13 found in ARGOS (16.10) − 3 removed + 1 added (22.10) − 1 removed (23.10) − 4 Jizzax removed (28.10) − 1 Qashqadaryo psychiatric hospital removed (16.11) − 1 Ohangaron city association removed (17.11) − 1 Farg'ona supply base removed (18.11)
-  assert.equal(new Set(base.orgs.map((o) => o.stir).filter(Boolean)).size, 3649);
+  // 3 550 distinct STIRs + 116 units' own (13.10) − 12 retired village-post STIRs + 13 found in ARGOS (16.10) − 3 removed + 1 added (22.10) − 1 removed (23.10) − 4 Jizzax removed (28.10) − 1 Qashqadaryo psychiatric hospital removed (16.11) − 1 Ohangaron city association removed (17.11) − 1 Farg'ona supply base − 1 Yangiyo'l dental polyclinic removed (18.11)
+  assert.equal(new Set(base.orgs.map((o) => o.stir).filter(Boolean)).size, 3648);
   // every 05.10 tree org is still in the 09.10 tree
   const t9 = new Set(tree1009.map(([t]) => t));
   assert.deepEqual(tree1005.map(([t]) => t).filter((t) => !t9.has(t)), []);
