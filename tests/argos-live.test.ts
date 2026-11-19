@@ -97,7 +97,7 @@ test("workbook structure: sheet order, republican systems, merged district spell
     ],
   );
   const rep = regions[0];
-  assert.equal(rep.total, 376); // 496 + 3 republican-centre branches added 05.10 + the plague centre's railway branch 16.10 + the TMA Urganch branch moved from Xorazm 29.10 + the dermatovenerology centre Xorazm branch moved from Xorazm 13.11 + Farg'ona public health institute and its clinic moved from Farg'ona 18.11 − Tashkent Medical Academy and the Tashkent region TB dispensary removed 18.11 − «Oʻzbekiston xirurgiyasi» and the state health insurance fund removed 18.11 − 124 regional branches of 12 republican centres moved to their regions 18.11
+  assert.equal(rep.total, 373); // 496 + 3 republican-centre branches added 05.10 + the plague centre's railway branch 16.10 + the TMA Urganch branch moved from Xorazm 29.10 + the dermatovenerology centre Xorazm branch moved from Xorazm 13.11 + Farg'ona public health institute and its clinic moved from Farg'ona 18.11 − Tashkent Medical Academy and the Tashkent region TB dispensary removed 18.11 − «Oʻzbekiston xirurgiyasi» and the state health insurance fund removed 18.11 − 124 regional branches of 12 republican centres moved to their regions 18.11 − the Paxtakoʻl and Parda Tursun TB rehabilitation centres and the Aral cardiology centre moved to Namangan / Xorazm 19.11
   assert.equal(rep.districts.length, 6); // 18.11: the specialised centres now sit among «Vazirlikka bevosita boʻysunuvchilar», their branches in the regions
   assert.equal(rep.districts[0].name, "Sanitariya-epidemiologiya qoʻmitasi tizimi");
   assert.equal(rep.districts.at(-1)?.name, "Vazirlikka bevosita boʻysunuvchilar");

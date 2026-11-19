@@ -3850,6 +3850,30 @@
    "Viloyat darajasidagi muassasalar",
    "Xorazm",
    null
+  ],
+  [
+   "Respublika markazlari",
+   "Respublika Paxtalikul ftiziatriya va pulmonologiya tibbiy reabilitatsiya markazi",
+   "200055614",
+   "Viloyat darajasidagi muassasalar",
+   "Namangan",
+   null
+  ],
+  [
+   "Respublika markazlari",
+   "Oʻzbekiston respublikasi sogʻliqni saqlash vazirligiga qarashli parda tursun nomli respublika ftiziatriya va pulmonologiya tibbiy reabilitatsiya markazi",
+   "200088906",
+   "Viloyat darajasidagi muassasalar",
+   "Namangan",
+   null
+  ],
+  [
+   "Respublika markazlari",
+   "\"Orolboʻyi mintaqasi ixtisoslashtirilgan kardiologiya va kardioxirurgiya ilmiy-amaliy tibbiyot markazi\"",
+   "201970196",
+   "Viloyat darajasidagi muassasalar",
+   "Xorazm",
+   null
   ]
  ],
  "_izoh_28_10_b": "28.10.2026 (foydalanuvchi): Chiroqchi 60-sonli OP STIR xatosi (344865018 → ARGOS’dagi 311865018); Fargʻona — Quvasoy yuqumli kasalliklar shifoxonasi (tugatilgan) va Lashkar OSHP (Pastki Muyan tarkibida), Beshariq 10 ta OSHP (OP/KTMP tarkibida — xodimlar izohi bo‘yicha) chiqarildi; Beshariq guruhidagi 12 ta viloyat muassasasi «Viloyat darajasidagi muassasalar»ga o‘tdi.",
@@ -4603,6 +4627,24 @@
    "Xorazm viloyati bolalar koʻp tarmoqli tibbiyot markazi",
    "201651284",
    "Viloyat SSB"
+  ],
+  [
+   "Respublika markazlari",
+   "Respublika Paxtalikul ftiziatriya va pulmonologiya tibbiy reabilitatsiya markazi",
+   "200055614",
+   "Viloyat SSB"
+  ],
+  [
+   "Respublika markazlari",
+   "Oʻzbekiston respublikasi sogʻliqni saqlash vazirligiga qarashli parda tursun nomli respublika ftiziatriya va pulmonologiya tibbiy reabilitatsiya markazi",
+   "200088906",
+   "Viloyat SSB"
+  ],
+  [
+   "Respublika markazlari",
+   "\"Orolboʻyi mintaqasi ixtisoslashtirilgan kardiologiya va kardioxirurgiya ilmiy-amaliy tibbiyot markazi\"",
+   "201970196",
+   "Viloyat SSB"
   ]
  ],
  "_izoh_28_10_c": "28.10.2026 (foydalanuvchi): Beshariq «Ona va bola» sanatoriyasi bo‘ysunuvi «Viloyat SSB» (TTB tarkibiga kirmaydi).",
@@ -4610,5 +4652,6 @@
  "_izoh_13_11": "13.11.2026 (foydalanuvchi): Respublika ixtisoslashtirilgan dermatovenerologiya va kosmetologiya ilmiy-amaliy tibbiyot markazi Xorazm filiali (202013094) Xorazm «Viloyat darajasidagi muassasalar»dan respublika «Dermatovenerologiya» guruhiga (Bosh markaz: Dermatovenerologiya) o‘tkazildi.",
  "_izoh_18_11": "18.11.2026 (foydalanuvchi): Fargʻona viloyati maxsus tibbiy taʼminot bazasi (200147182) reestrdan chiqarildi; Fargʻona Jamoat salomatligi tibbiyot instituti (202600504) va uning koʻp tarmoqli klinikasi (200145154, institutga boʻysunadi) Fargʻona «Viloyat darajasidagi muassasalar»dan respublika «Vazirlikka bevosita boʻysunuvchilar» guruhiga oʻtkazildi.",
  "_izoh_18_11_b": "18.11.2026 (foydalanuvchi): Toshkent tibbiyot akademiyasi (200845984) va Toshkent viloyati ftiziatriya va pulmonologiya dispanseri (STIRsiz, 17.11 da qayta nomlangan) reestrdan chiqarildi; 306583877 klinika «Toshkent davlat tibbiyot universiteti koʻp tarmoqli klinikasi» deb qayta nomlandi.",
- "_izoh_18_11_c": "18.11.2026 (foydalanuvchi): «Oʻzbekiston xirurgiyasi» (202897523, dubl) va Davlat tibbiyot sugʻurtasi jamgʻarmasi (307925869) reestrdan chiqarildi; 311008156 → «Milliy tibbiyot markazi», 201249893 → «Respublika teri-tanosil klinik kasalxonasi», 311894188 → «Xaridlar markazi», 202629404 → «Urganch davlat tibbiyot instituti»; 15 ta bosh muassasa (oʻrta tibbiyot malakasi, koʻz mikroxirurgiyasi, sud-tibbiy ekspertiza, dermatovenerologiya, onkologiya, ona va bola, shoshilinch, kardiologiya, Bolalar milliy markazi, endokrinologiya, travmatologiya, urologiya, kasbiy malaka markazi va uning klinikasi, ftiziatriya) «Vazirlikka bevosita boʻysunuvchilar»ga; ularning hududiy filiallari oʻz viloyatining «Viloyat darajasidagi muassasalar» (Toshkent shahri — «Shahar darajasidagi muassasalar») guruhiga, boʻysunuvi Viloyat SSB / Toshkent sh. SSB; 202013094 (13.11 da respublikaga oʻtkazilgan) Xorazm viloyat darajasiga qaytdi."
+ "_izoh_18_11_c": "18.11.2026 (foydalanuvchi): «Oʻzbekiston xirurgiyasi» (202897523, dubl) va Davlat tibbiyot sugʻurtasi jamgʻarmasi (307925869) reestrdan chiqarildi; 311008156 → «Milliy tibbiyot markazi», 201249893 → «Respublika teri-tanosil klinik kasalxonasi», 311894188 → «Xaridlar markazi», 202629404 → «Urganch davlat tibbiyot instituti»; 15 ta bosh muassasa (oʻrta tibbiyot malakasi, koʻz mikroxirurgiyasi, sud-tibbiy ekspertiza, dermatovenerologiya, onkologiya, ona va bola, shoshilinch, kardiologiya, Bolalar milliy markazi, endokrinologiya, travmatologiya, urologiya, kasbiy malaka markazi va uning klinikasi, ftiziatriya) «Vazirlikka bevosita boʻysunuvchilar»ga; ularning hududiy filiallari oʻz viloyatining «Viloyat darajasidagi muassasalar» (Toshkent shahri — «Shahar darajasidagi muassasalar») guruhiga, boʻysunuvi Viloyat SSB / Toshkent sh. SSB; 202013094 (13.11 da respublikaga oʻtkazilgan) Xorazm viloyat darajasiga qaytdi.",
+ "_izoh_19_11": "19.11.2026 (foydalanuvchi): Paxtakoʻl (200055614) va Parda Tursun nomidagi (200088906) ftiziatriya-pulmonologiya reabilitatsiya markazlari Namangan, Orolboʻyi kardiologiya va kardioxirurgiya markazi (201970196) Xorazm «Viloyat darajasidagi muassasalar»iga oʻtkazildi (Vazirlikka bevosita boʻysunuvchilardan), boʻysunuvi Viloyat SSB."
 }
