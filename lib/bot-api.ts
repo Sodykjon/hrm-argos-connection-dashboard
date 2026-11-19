@@ -11,6 +11,7 @@ import { createHash } from "node:crypto";
 import { orgKey, type BaseOrg, type Counts, type LiveOrg, type LiveResult, type LiveStatus, type Reason } from "./argos-live.ts";
 import type { Izoh } from "./izoh.ts";
 import { regionSlug } from "./regions.ts";
+import { sortOrgs } from "./tartib.ts";
 import type { CompletionOverall, CompletionRegionStat } from "./types.ts";
 
 export const STATUS_TEXT: Record<LiveStatus, string> = {
@@ -232,10 +233,14 @@ export function regionOrgs(
   holat?: LiveStatus,
   c?: CompletionData | null,
   iz?: Izohlar | null,
+  t?: Record<string, string[]> | null,
 ): BotOrg[] | null {
   const g = regionBySlug(r, slug);
   if (!g) return null;
-  return r.orgs.filter((o) => o.region === g.name && (!holat || o.status === holat)).map((o) => botOrg(o, c, iz));
+  // registry order, each group in the order set on the site (lib/tartib.ts)
+  return sortOrgs(r.orgs.filter((o) => o.region === g.name), t ?? undefined)
+    .filter((o) => !holat || o.status === holat)
+    .map((o) => botOrg(o, c, iz));
 }
 
 export interface BotCompletionOrg {
