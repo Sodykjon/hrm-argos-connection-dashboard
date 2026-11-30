@@ -11,7 +11,7 @@
 param([switch]$Remove)
 
 $ErrorActionPreference = 'Stop'
-$name = 'HRM ARGOS dashboard'
+$name = 'HRM Kadastr dashboard'
 $proj = Split-Path -Parent $PSScriptRoot
 
 if ($Remove) {
@@ -40,7 +40,7 @@ $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoi
   -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1)
 
 Register-ScheduledTask -TaskName $name -Action $action -Trigger $trigger -Principal $principal `
-  -Settings $settings -Description 'HRM ARGOS dashboard: next start :3010 (LAN), ops\supervisor.mjs' `
+  -Settings $settings -Description 'HRM Kadastr dashboard: next start :3010 (LAN), ops\supervisor.mjs' `
   -Force | Out-Null
 Start-ScheduledTask -TaskName $name
 Write-Host "[avtostart] '$name' yozildi va ishga tushirildi" -ForegroundColor Green

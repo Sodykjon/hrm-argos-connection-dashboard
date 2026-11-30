@@ -75,7 +75,7 @@ test("the three non-regional buckets fold into «Республика муасс
   assert.equal(rep.below50, 2);
 });
 
-test("tree: every registry row in its place, a shared STIR once with its other rows as units; the rest stay unplaced", () => {
+test("tree: organisations land at their STIR's place in the registry, once; the rest stay unplaced", () => {
   const rows = registry.flatMap((r) => r.groups.flatMap((g) => g.orgs.map((o) => ({ r, g, o }))));
   const unique = new Map<string, (typeof rows)[number]>();
   for (const x of rows) if (x.o.stir && !unique.has(x.o.stir)) unique.set(x.o.stir, x);
@@ -90,31 +90,22 @@ test("tree: every registry row in its place, a shared STIR once with its other r
   );
   const t = completionTree(s.orgs, registry);
   const all = t.flatMap((r) => r.groups.flatMap((g) => g.orgs));
-  const stirless = rows.filter((x) => !x.o.stir).length;
-  // one line per distinct STIR, every STIR-less row, and the 2 the registry cannot place
-  assert.equal(all.length, unique.size + stirless + 2);
-  assert.equal(all.filter((o) => o.pct !== null).length, picks.length + 2);
-  // every registry line sits in the region and group the registry gives its STIR (its first row)
+  assert.equal(all.length, picks.length + 2);
+  // every placed org sits in the region and group the registry gives its STIR
   for (const r of t)
     for (const g of r.groups.filter((x) => !x.unplaced))
       for (const o of g.orgs) {
-        if (!o.stir) continue;
-        const at = unique.get(o.stir)!;
+        const at = unique.get(o.stir!)!;
         assert.equal(r.name, at.r.name);
         assert.equal(g.name, at.g.name);
-        assert.deepEqual(o.units ?? [], rows.filter((x) => x.o.stir === o.stir && x.o !== at.o).map((x) => x.o.name));
       }
-  assert.ok(all.some((o) => (o.units?.length ?? 0) > 0), "the registry has STIRs shared by several rows");
   const un = t.flatMap((r) => r.groups.filter((g) => g.unplaced).map((g) => [r.name, g.name, g.count]));
   assert.deepEqual(un.sort(), [[REPUBLIC, "Республика марказлари", 1], ["Самарқанд вилояти", "", 1]].sort());
   // SES rows keep their blocks and roles
   const sesGroup = t.flatMap((r) => r.groups).find((g) => g.name === ses.group);
   if (sesGroup) assert.ok(sesGroup.blocks && sesGroup.blocks.every((b) => b.orgs.every((o) => o.role)));
   // node figures add up
-  for (const r of t) {
-    assert.equal(r.count, r.groups.reduce((n, g) => n + g.count, 0));
-    assert.equal(r.noData, r.groups.reduce((n, g) => n + g.noData, 0));
-  }
+  for (const r of t) assert.equal(r.count, r.groups.reduce((n, g) => n + g.count, 0));
 });
 
 test("tree without a registry: region → republican bucket → organisations", () => {

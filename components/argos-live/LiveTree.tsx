@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useCallback, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useMemo, useState, type ReactNode } from "react";
 import type { Counts, LiveStatus } from "@/lib/argos-live";
 import type { SesRole, TreeOrg, TreeRegion } from "@/lib/argos-live-view";
 import { fmtInt, fmtPct, rampCss } from "@/lib/format";
@@ -64,41 +64,12 @@ export function LiveTree({
     [],
   );
 
-  // Arrange mode (lib/tartib.ts): orders set on this page since it loaded (group key → row keys),
-  // shown at once and saved one after another, so a later move never lands before an earlier one.
-  const [arrange, setArrange] = useState(false);
-  const [orders, setOrders] = useState<ReadonlyMap<string, string[]>>(() => new Map());
-  const [orderErr, setOrderErr] = useState(false);
-  const saving = useRef<Promise<unknown>>(Promise.resolve());
-  const onMove = useCallback((group: string, rows: TreeOrg[], from: number, to: number) => {
-    if (to < 0 || to >= rows.length || from === to) return;
-    const before = rows.map((o) => o.key);
-    const next = [...before];
-    next.splice(to, 0, ...next.splice(from, 1));
-    setOrders((m) => new Map(m).set(group, next));
-    setOrderErr(false);
-    saving.current = saving.current.then(async () => {
-      try {
-        const r = await fetch("/api/argos-tree/tartib", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ group, keys: next }),
-        });
-        if (!r.ok) throw new Error(String(r.status));
-      } catch {
-        setOrders((m) => new Map(m).set(group, before));
-        setOrderErr(true);
-      }
-    });
-  }, []);
-
   const all = useMemo(() => regions.flatMap((r) => r.groups.flatMap((g) => g.orgs)), [regions]);
   const totals = useMemo(() => sumCounts(regions), [regions]);
   const nChanged = useMemo(() => all.filter((o) => o.ch !== 0).length, [all]);
 
   const needle = q.trim().toLowerCase();
   const active = needle !== "" || filter !== "all";
-  const arranging = arrange && !active;
 
   const view = useMemo(() => {
     const keep = (o: TreeOrg, g: string) =>
@@ -113,8 +84,7 @@ export function LiveTree({
       .map((r) => ({
         ...r,
         groups: r.groups
-          .map((g0) => {
-            const g = g0.sortable && !g0.blocks ? { ...g0, orgs: reorder(g0.orgs, orders.get(g0.key)) } : g0;
+          .map((g) => {
             const shown = active ? g.orgs.filter((o) => keep(o, g.name)) : g.orgs;
             const set = new Set(shown);
             const blocks = g.blocks
@@ -128,7 +98,7 @@ export function LiveTree({
       }))
       .filter((r) => !active || r.groups.length > 0)
       .sort(by);
-  }, [regions, needle, filter, sort, active, orders]);
+  }, [regions, needle, filter, sort, active]);
 
   const sig = needle + SEP + filter;
   const shutR = shut.sig === sig ? shut.r : EMPTY;
@@ -247,25 +217,7 @@ export function LiveTree({
               {T.collapseAll}
             </button>
           </div>
-          <button
-            type="button"
-            onClick={() => setArrange((a) => !a)}
-            disabled={active}
-            aria-pressed={arranging}
-            title={active ? T.tartib.blocked : undefined}
-            className={`rounded-lg px-3 py-2 text-[0.78rem] font-medium disabled:cursor-not-allowed disabled:opacity-50 ${
-              arranging ? "bg-sov text-on-sov hover:bg-sov-deep" : "border border-line text-ink-soft hover:bg-paper"
-            }`}
-          >
-            {arranging ? T.tartib.off : T.tartib.on}
-          </button>
         </div>
-        {arranging && <p className="text-[0.75rem] text-ink-soft">{T.tartib.help}</p>}
-        {orderErr && (
-          <p role="alert" className="text-[0.75rem] font-medium text-un">
-            {T.tartib.err}
-          </p>
-        )}
 
         <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={L.col.status}>
           {chips.map((c) => (
@@ -325,14 +277,7 @@ export function LiveTree({
                     {open && !g.blocks && (
                       <tr>
                         <td colSpan={COLS} className="p-0">
-                          <OrgTable
-                            orgs={g.shown}
-                            republic={isRepublic(r.name)}
-                            indent={!single}
-                            edits={edits}
-                            onSaved={onSaved}
-                            onMove={arranging && g.sortable ? (from, to) => onMove(g.key, g.shown, from, to) : undefined}
-                          />
+                          <OrgTable orgs={g.shown} republic={isRepublic(r.name)} indent={!single} edits={edits} onSaved={onSaved} />
                         </td>
                       </tr>
                     )}
@@ -403,15 +348,6 @@ export function LiveTree({
       </div>
     </section>
   );
-}
-
-/** A group's rows in an order set on this page, numbered over the same row numbers. */
-function reorder(orgs: TreeOrg[], keys: string[] | undefined): TreeOrg[] {
-  if (!keys || keys.length !== orgs.length) return orgs;
-  const by = new Map(orgs.map((o) => [o.key, o]));
-  const list = keys.map((k) => by.get(k));
-  if (list.some((o) => !o)) return orgs;
-  return list.map((o, i) => (o!.n === orgs[i].n ? o! : { ...o!, n: orgs[i].n }));
 }
 
 function flip(set: ReadonlySet<string>, key: string) {
@@ -542,7 +478,6 @@ function OrgTable({
   deep,
   edits,
   onSaved,
-  onMove,
 }: {
   orgs: TreeOrg[];
   republic: boolean;
@@ -550,16 +485,8 @@ function OrgTable({
   deep?: boolean;
   edits: ReadonlyMap<string, Izoh | null>;
   onSaved: (key: string, izoh: Izoh | null) => void;
-  /** Set in arrange mode: move the row at `from` to `to` (drag, or the ↑/↓ buttons). */
-  onMove?: (from: number, to: number) => void;
 }) {
   const S = useS();
-  const [drag, setDrag] = useState<number | null>(null);
-  const [over, setOver] = useState<number | null>(null);
-  const endDrag = () => {
-    setDrag(null);
-    setOver(null);
-  };
   const L = S.argosLive;
   const T = L.tree;
   const statusName = (s: LiveStatus) =>
@@ -573,7 +500,7 @@ function OrgTable({
     >
       <table className="w-full min-w-[1120px] table-fixed border-collapse text-left text-[0.78rem]">
         <colgroup>
-          <col className={onMove ? "w-[116px]" : "w-12"} />
+          <col className="w-12" />
           <col />
           <col className="w-[112px]" />
           <col className="w-[136px]" />
@@ -597,72 +524,9 @@ function OrgTable({
           </tr>
         </thead>
         <tbody>
-          {orgs.map((o, i) => (
-            <tr
-              key={o.key}
-              draggable={!!onMove}
-              onDragStart={(e) => {
-                setDrag(i);
-                e.dataTransfer.effectAllowed = "move";
-                e.dataTransfer.setData("text/plain", o.name);
-              }}
-              onDragOver={(e) => {
-                if (drag === null) return;
-                e.preventDefault();
-                if (over !== i) setOver(i);
-              }}
-              onDrop={(e) => {
-                e.preventDefault();
-                if (drag !== null) onMove?.(drag, i);
-                endDrag();
-              }}
-              onDragEnd={endDrag}
-              className={`group border-b border-line-soft align-top last:border-b-0 ${TINT[o.status]} ${
-                drag === i ? "opacity-50" : ""
-              } ${
-                drag !== null && over === i && drag !== i
-                  ? drag < i
-                    ? "shadow-[inset_0_-2px_0_var(--color-sov)]"
-                    : "shadow-[inset_0_2px_0_var(--color-sov)]"
-                  : ""
-              }`}
-            >
-              {onMove ? (
-                <td className="px-1.5 py-1">
-                  <div className="flex items-center justify-end gap-0.5">
-                    <span
-                      aria-hidden
-                      title={T.tartib.drag(o.name)}
-                      className="cursor-grab select-none px-0.5 text-[0.95rem] leading-none text-ink-faint active:cursor-grabbing"
-                    >
-                      ⠿
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => onMove(i, i - 1)}
-                      disabled={i === 0}
-                      aria-label={T.tartib.up(o.name)}
-                      title={T.tartib.up(o.name)}
-                      className="grid h-6 w-6 place-items-center rounded text-ink-soft hover:bg-line-soft hover:text-ink disabled:opacity-30"
-                    >
-                      ↑
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onMove(i, i + 1)}
-                      disabled={i === orgs.length - 1}
-                      aria-label={T.tartib.down(o.name)}
-                      title={T.tartib.down(o.name)}
-                      className="grid h-6 w-6 place-items-center rounded text-ink-soft hover:bg-line-soft hover:text-ink disabled:opacity-30"
-                    >
-                      ↓
-                    </button>
-                    <span className="tnum w-8 text-right text-ink-faint">{o.n}</span>
-                  </div>
-                </td>
-              ) : (
-                <td className="tnum px-3 py-1.5 text-right text-ink-faint">{o.n}</td>
-              )}
+          {orgs.map((o) => (
+            <tr key={o.n} className={`group border-b border-line-soft align-top last:border-b-0 ${TINT[o.status]}`}>
+              <td className="tnum px-3 py-1.5 text-right text-ink-faint">{o.n}</td>
               <td className="px-3 py-1.5">
                 <div
                   className={`flex gap-1.5 text-ink ${o.role === "bolim" ? "pl-4" : ""} ${

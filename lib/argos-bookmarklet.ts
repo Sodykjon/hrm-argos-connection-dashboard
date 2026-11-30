@@ -46,19 +46,22 @@ if(r.status===401&&!retry){await refresh();return report(ids,true,depth);}
 if(r.status!==200){if(ids.length<=4||depth>6)throw new Error("ходимлар: HTTP "+r.status);var h=Math.ceil(ids.length/2);
 return (await report(ids.slice(0,h),retry,depth+1)).concat(await report(ids.slice(h),retry,depth+1));}
 var j=await r.json();return (j&&j.general&&j.general.items)||[];}
-function findMoh(ns){for(var i=0;i<ns.length;i++){var n=ns[i],c=n.children||[];
-if(/Министерство здравоохранения/i.test(n.label||"")&&c.some(function(x){return /Территориальн/i.test(x.label||"");}))return n;
-var f=findMoh(c);if(f)return f;}return null;}
-async function staff(){var moh=raw&&findMoh(raw);if(!moh)throw new Error("ходимлар: вазирлик тугуни топилмади");
-var terr=moh.children.filter(function(x){return /Территориальн/i.test(x.label||"");})[0];
-if(!terr||(terr.children||[]).length!==14)throw new Error("ходимлар: 14 ҳудуд кутилган");
-var tinOf={},ids=0,acc={};
-for(var k=0;k<terr.children.length;k++){var list=[];
-(function w(n){if(String(n.type)==="2"&&n.data!=null&&n.tin!=null){var t=String(n.tin).trim();if(/^\d{6,12}$/.test(t)){list.push(Number(n.data));tinOf[Number(n.data)]=t;}}(n.children||[]).forEach(w);})(terr.children[k]);
-ids+=list.length;say("ходимлар сони ўқилмоқда… "+(k+1)+"/14");
-for(var b=0;b<list.length;b+=250){var items=await report(list.slice(b,b+250),false,0);
-for(var i=0;i<items.length;i++){var t2=tinOf[Number(items[i].institutionId)];if(t2)acc[t2]=(acc[t2]||0)+(Number(items[i].totalEmployee)||0);}}}
-var rows=[];for(var t3 in acc)rows.push([t3,acc[t3]]);return {at:new Date().toISOString(),ids:ids,rows:rows};}
+async function staff(){
+var list=[],tinOf={},acc={};
+(function w(n){
+if(n&&typeof n==="object"){
+if(String(n.type)==="2"&&n.data!=null&&n.tin!=null){var t=String(n.tin).trim();if(/^\d{6,12}$/.test(t)){list.push(Number(n.data));tinOf[Number(n.data)]=t;}}
+if(n.children&&n.children.length)for(var i=0;i<n.children.length;i++)w(n.children[i]);
+}
+})(Array.isArray(raw)?{children:raw}:raw);
+if(!list.length)throw new Error("ходимлар: муассасалар топилмади");
+say("ходимлар сони ўқилмоқда… ("+list.length+" муассаса)");
+for(var b=0;b<list.length;b+=200){
+var items=await report(list.slice(b,b+200),false,0);
+for(var i=0;i<items.length;i++){var t2=tinOf[Number(items[i].institutionId)];if(t2)acc[t2]=(acc[t2]||0)+(Number(items[i].totalEmployee)||0);}
+}
+var rows=[];for(var t3 in acc)rows.push([t3,acc[t3]]);
+return {at:new Date().toISOString(),ids:list.length,rows:rows};}
 async function runStaff(){var day=new Date().toDateString();stry[day]=(stry[day]||0)+1;if(stry[day]>3||busy)return;busy=true;
 try{squeue=await staff();if(!W||W.closed){say("қабул вкладкаси ёпилган — хатчўпни қайта босинг");}else send();}
 catch(e){say("хато: "+e.message);}busy=false;}

@@ -11,7 +11,6 @@ import { createHash } from "node:crypto";
 import { orgKey, type BaseOrg, type Counts, type LiveOrg, type LiveResult, type LiveStatus, type Reason } from "./argos-live.ts";
 import type { Izoh } from "./izoh.ts";
 import { regionSlug } from "./regions.ts";
-import { sortOrgs } from "./tartib.ts";
 import type { CompletionOverall, CompletionRegionStat } from "./types.ts";
 
 export const STATUS_TEXT: Record<LiveStatus, string> = {
@@ -33,12 +32,11 @@ export const REASON_TEXT: Record<Reason, string> = {
 export const STATUSES: readonly LiveStatus[] = ["ulangan", "ulanmagan", "ochirilgan"];
 
 /**
- * A row's id: 12 hex of sha1(region|group|name), the name being the workbook's — a row that took its
- * name from ARGOS (11.11.2026, excelName) keeps the id the bot already knows. Stable while the
- * registry keeps the row's region, group and workbook name.
+ * A row's id: 12 hex of sha1(region|group|name). Stable while the registry keeps the row's region,
+ * group and name; a renamed row gets a new id.
  */
-export function orgId(o: Pick<BaseOrg, "region" | "district" | "name" | "excelName">): string {
-  return createHash("sha1").update(orgKey({ ...o, name: o.excelName ?? o.name })).digest("hex").slice(0, 12);
+export function orgId(o: Pick<BaseOrg, "region" | "district" | "name">): string {
+  return createHash("sha1").update(orgKey(o)).digest("hex").slice(0, 12);
 }
 
 /** Notes by orgKey, as LiveData.izoh holds them. */
@@ -64,14 +62,11 @@ export interface CompletionData {
   overall: CompletionOverall;
   regions: CompletionRegionStat[];
   orgs: readonly { name: string; stir?: string; region: string; completion: number }[];
-  /** STIRs with no staff yet (lib/completion-staff.ts): outside `orgs` and every figure, marked per org. */
-  xodimYoq?: ReadonlySet<string>;
 }
 
 export interface BotCompletion {
   foiz: number; // 0..100, one decimal
   sana: string;
-  xodimYoq?: true; // no staff at the org yet: not counted in any average until staff appear
 }
 
 export interface BotCompletionStat {
@@ -100,7 +95,6 @@ function byStirOf(c: CompletionData): Map<string, number> {
 /** A registry row's completion: null without a file, a STIR, or that STIR in the file. */
 export function orgCompletion(stir: string | null, c?: CompletionData | null): BotCompletion | null {
   if (!c || !stir) return null;
-  if (c.xodimYoq?.has(stir)) return { foiz: 0, sana: c.sana, xodimYoq: true };
   const v = byStirOf(c).get(stir);
   return v === undefined ? null : { foiz: pct(v), sana: c.sana };
 }
@@ -233,14 +227,10 @@ export function regionOrgs(
   holat?: LiveStatus,
   c?: CompletionData | null,
   iz?: Izohlar | null,
-  t?: Record<string, string[]> | null,
 ): BotOrg[] | null {
   const g = regionBySlug(r, slug);
   if (!g) return null;
-  // registry order, each group in the order set on the site (lib/tartib.ts)
-  return sortOrgs(r.orgs.filter((o) => o.region === g.name), t ?? undefined)
-    .filter((o) => !holat || o.status === holat)
-    .map((o) => botOrg(o, c, iz));
+  return r.orgs.filter((o) => o.region === g.name && (!holat || o.status === holat)).map((o) => botOrg(o, c, iz));
 }
 
 export interface BotCompletionOrg {

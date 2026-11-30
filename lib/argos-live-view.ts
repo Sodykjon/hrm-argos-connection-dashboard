@@ -6,7 +6,6 @@
 
 import { orgKey, type Counts, type LiveOrg, type LiveResult, type LiveStatus, type Reason } from "./argos-live.ts";
 import type { Izoh } from "./izoh.ts";
-import { applyOrder, groupKey } from "./tartib.ts";
 
 export interface TreeOrg {
   n: number; // row number within the sheet, as the workbook numbers it
@@ -49,8 +48,6 @@ export interface TreeBlock extends Counts {
 
 export interface TreeGroup extends Counts {
   name: string;
-  key: string; // group key (lib/tartib.ts) — what the group's order is stored under
-  sortable: boolean; // its rows may be reordered on the site (not the SES group)
   orgs: TreeOrg[];
   blocks?: TreeBlock[]; // the SES group, in its structure
 }
@@ -79,7 +76,6 @@ export function buildTree(
   onlyRegion?: string,
   ses?: SesStructure,
   izohlar?: Record<string, Izoh>,
-  tartib?: Record<string, string[]>,
 ): TreeRegion[] {
   const dup = new Map<string, number>();
   for (const o of result.orgs) if (o.stir) dup.set(o.stir, (dup.get(o.stir) ?? 0) + 1);
@@ -99,14 +95,8 @@ export function buildTree(
     let n = 0;
     const gs: TreeGroup[] = [...groups].map(([gname, list]) => {
       // The SES group follows its structure; rows the structure does not know keep their place after it.
-      // The structure lists the workbook's names; a row renamed after ARGOS is found by its old one.
       const place = ses && gname === ses.group ? sesPlaces(ses) : null;
-      const sesName = (o: LiveOrg) => o.excelName ?? o.name;
-      // Any other group in the order set on the site (lib/tartib.ts), registry order for the rest.
-      const gkey = groupKey(list[0]);
-      const orgs = place
-        ? [...list].sort((a, b) => (place.get(sesName(a))?.i ?? 1e9) - (place.get(sesName(b))?.i ?? 1e9))
-        : applyOrder(list, tartib?.[gkey], orgKey);
+      const orgs = place ? [...list].sort((a, b) => (place.get(a.name)?.i ?? 1e9) - (place.get(b.name)?.i ?? 1e9)) : list;
       const rows: TreeOrg[] = orgs.map((o) => ({
         n: ++n,
         key: orgKey(o),
@@ -123,18 +113,18 @@ export function buildTree(
         hudud: o.hudud ?? null,
         note: o.note ?? null,
         dup: o.stir ? (dup.get(o.stir) ?? 1) : 1,
-        ...(place?.get(sesName(o)) ? { role: place.get(sesName(o))!.role } : {}),
+        ...(place?.get(o.name) ? { role: place.get(o.name)!.role } : {}),
       }));
-      const g: TreeGroup = { name: gname, key: gkey, sortable: !place, ...counts(rows), orgs: rows };
+      const g: TreeGroup = { name: gname, ...counts(rows), orgs: rows };
       if (place) {
-        const byName = new Map(rows.map((r, i) => [sesName(orgs[i]), r]));
+        const byName = new Map(rows.map((r) => [r.name, r]));
         g.blocks = ses!.blocks
           .map((b) => {
             const bo = b.rows.map((x) => byName.get(x.name)).filter((x): x is TreeOrg => !!x);
             return { name: b.name, ...counts(bo), orgs: bo };
           })
           .filter((b) => b.orgs.length > 0);
-        const rest = rows.filter((_, i) => !place.has(sesName(orgs[i])));
+        const rest = rows.filter((r) => !place.has(r.name));
         if (rest.length) g.blocks.push({ name: "—", ...counts(rest), orgs: rest });
       }
       return g;

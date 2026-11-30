@@ -1,6 +1,5 @@
 import { getCompletionHistory } from "@/lib/data";
-import { applyStaffRule, staffMap } from "@/lib/completion-staff";
-import { canSave, getLiveTree, getStaff, publishCompletion } from "@/lib/store";
+import { canSave, publishCompletion } from "@/lib/store";
 import type { CompletionSnapshot } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -51,10 +50,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    // From 11.11.2026 the day's figures count only orgs with staff (lib/completion-staff.ts).
-    const [tree, staff] = await Promise.all([getLiveTree(), getStaff()]);
-    const r = applyStaffRule(body.snapshot, tree?.rows ?? [], staffMap(staff?.rows));
-    const result = await publishCompletion(r.snapshot, r.rule ? { rule: "xodim", noStaff: r.noStaff } : undefined);
+    const result = await publishCompletion(body.snapshot);
     return Response.json({ ok: true, ...result });
   } catch (e) {
     return Response.json(

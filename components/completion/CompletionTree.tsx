@@ -2,16 +2,16 @@
 
 import Link from "next/link";
 import { Fragment, useMemo, useState, type ReactNode } from "react";
-import { node, type CBlock, type CGroup, type CNode, type COrg, type CRegion } from "@/lib/completion-tree";
+import type { CBlock, CGroup, CNode, COrg, CRegion } from "@/lib/completion-tree";
 import { fmtInt, fmtPct, rampCss } from "@/lib/format";
 import { regionLabel, regionSlug } from "@/lib/regions";
 import { useLang, useS } from "@/lib/i18n/client";
 
 type Sort = "low" | "high" | "zero";
-type Filter = "all" | "zero" | "below50" | "full" | "noStaff" | "noData";
+type Filter = "all" | "zero" | "below50" | "full";
 
 const SEP = "\u0000";
-const COLS = 7;
+const COLS = 5;
 const ORDER: Record<Sort, (a: CNode, b: CNode) => number> = {
   low: (a, b) => a.avg - b.avg || b.count - a.count,
   high: (a, b) => b.avg - a.avg || b.count - a.count,
@@ -21,6 +21,15 @@ const ROLE_MARK: Record<string, string> = { bolim: "└", bevosita: "◆" };
 
 function fold(x: string) {
   return x.toLowerCase().replace(/[ʻʼ‘’`']/g, "'");
+}
+
+function node(orgs: COrg[]): CNode {
+  return {
+    count: orgs.length,
+    avg: orgs.length ? orgs.reduce((s, o) => s + o.pct, 0) / orgs.length : 0,
+    zero: orgs.filter((o) => o.pct === 0).length,
+    below50: orgs.filter((o) => o.pct < 0.5).length,
+  };
 }
 
 /**
@@ -43,11 +52,9 @@ export function CompletionTree({ regions, single }: { regions: CRegion[]; single
   const counts: Record<Filter, number> = useMemo(
     () => ({
       all: all.length,
-      zero: all.filter((o) => !o.noStaff && o.pct === 0).length,
-      below50: all.filter((o) => !o.noStaff && o.pct !== null && o.pct < 0.5).length,
-      full: all.filter((o) => !o.noStaff && o.pct !== null && o.pct >= 1).length,
-      noStaff: all.filter((o) => o.noStaff && o.pct !== null).length,
-      noData: all.filter((o) => o.pct === null).length,
+      zero: all.filter((o) => o.pct === 0).length,
+      below50: all.filter((o) => o.pct < 0.5).length,
+      full: all.filter((o) => o.pct >= 1).length,
     }),
     [all],
   );
@@ -55,21 +62,8 @@ export function CompletionTree({ regions, single }: { regions: CRegion[]; single
   const view = useMemo(() => {
     const keep = (o: COrg, where: string) =>
       (filter === "all" ||
-        (filter === "noData"
-          ? o.pct === null
-          : filter === "noStaff"
-            ? !!o.noStaff && o.pct !== null
-            : !o.noStaff &&
-              (filter === "zero"
-                ? o.pct === 0
-                : filter === "below50"
-                  ? o.pct !== null && o.pct < 0.5
-                  : o.pct !== null && o.pct >= 1))) &&
-      (!needle ||
-        fold(o.name).includes(needle) ||
-        (o.units ?? []).some((u) => fold(u).includes(needle)) ||
-        (o.stir ?? "").includes(needle) ||
-        fold(where).includes(needle));
+        (filter === "zero" ? o.pct === 0 : filter === "below50" ? o.pct < 0.5 : o.pct >= 1)) &&
+      (!needle || fold(o.name).includes(needle) || (o.stir ?? "").includes(needle) || fold(where).includes(needle));
     const by = ORDER[sort];
     const withShown = <X extends { orgs: COrg[] }>(x: X, where: string) => {
       const shown = active ? x.orgs.filter((o) => keep(o, where)) : x.orgs;
@@ -124,8 +118,6 @@ export function CompletionTree({ regions, single }: { regions: CRegion[]; single
     { key: "zero", label: T.zero, tone: "text-un" },
     { key: "below50", label: T.below50, tone: "text-un" },
     { key: "full", label: T.full, tone: "text-ul" },
-    ...(counts.noStaff ? [{ key: "noStaff" as const, label: T.noStaff, tone: "text-ink-faint" }] : []),
-    ...(counts.noData ? [{ key: "noData" as const, label: T.noData, tone: "text-ink-faint" }] : []),
   ];
 
   const rowsOfGroup = (g: (typeof view)[number]["groups"][number], gk: string, depth: 0 | 1 | 2) => {
@@ -252,9 +244,7 @@ export function CompletionTree({ regions, single }: { regions: CRegion[]; single
               <th className="tnum px-3 py-2.5 text-right font-medium">{T.colCount}</th>
               <th className="tnum w-[170px] px-3 py-2.5 text-right font-medium">{T.colAvg}</th>
               <th className="tnum px-3 py-2.5 text-right font-medium">{T.colZero}</th>
-              <th className="tnum px-3 py-2.5 text-right font-medium">{T.colBelow50}</th>
-              <th className="tnum px-3 py-2.5 text-right font-medium">{T.colNoStaff}</th>
-              <th className="tnum px-3 py-2.5 text-right font-medium sm:pr-4">{T.colNoData}</th>
+              <th className="tnum px-3 py-2.5 text-right font-medium sm:pr-4">{T.colBelow50}</th>
             </tr>
           </thead>
           <tbody>
@@ -306,9 +296,7 @@ function Cells({ c }: { c: CNode }) {
         </div>
       </td>
       <td className={`tnum px-3 py-2 text-right ${c.zero > 0 ? "font-medium text-un" : "text-ink-faint"}`}>{fmtInt(c.zero)}</td>
-      <td className={`tnum px-3 py-2 text-right ${c.below50 > 0 ? "text-un" : "text-ink-faint"}`}>{fmtInt(c.below50)}</td>
-      <td className="tnum px-3 py-2 text-right text-ink-faint">{c.noStaff ? fmtInt(c.noStaff) : "—"}</td>
-      <td className="tnum px-3 py-2 text-right text-ink-faint sm:pr-4">{c.noData ? fmtInt(c.noData) : "—"}</td>
+      <td className={`tnum px-3 py-2 text-right sm:pr-4 ${c.below50 > 0 ? "text-un" : "text-ink-faint"}`}>{fmtInt(c.below50)}</td>
     </>
   );
 }
@@ -396,9 +384,9 @@ function OrgTable({ orgs, depth }: { orgs: COrg[]; depth: 0 | 1 | 2 | 3 }) {
         </thead>
         <tbody>
           {orgs.map((o, i) => {
-            const color = o.pct === null ? undefined : rampCss(o.pct);
+            const color = rampCss(o.pct);
             return (
-              <tr key={i} className={`border-b border-line-soft align-top last:border-b-0 ${o.pct === 0 && !o.noStaff ? "bg-un-soft/45" : ""}`}>
+              <tr key={i} className={`border-b border-line-soft align-top last:border-b-0 ${o.pct === 0 ? "bg-un-soft/45" : ""}`}>
                 <td className="tnum px-3 py-1.5 text-right text-ink-faint">{i + 1}</td>
                 <td className="px-3 py-1.5">
                   <div
@@ -412,33 +400,17 @@ function OrgTable({ orgs, depth }: { orgs: COrg[]; depth: 0 | 1 | 2 | 3 }) {
                     )}
                     <span>{o.name}</span>
                   </div>
-                  {o.units && (
-                    <details className="mt-0.5 text-[0.75rem] text-ink-faint">
-                      <summary className="cursor-pointer select-none hover:text-ink-soft">{T.units(o.units.length)}</summary>
-                      <ul className="mt-1 space-y-0.5 border-l border-line pl-2.5">
-                        {o.units.map((u) => (
-                          <li key={u}>{u}</li>
-                        ))}
-                      </ul>
-                    </details>
-                  )}
                 </td>
                 <td className="tnum whitespace-nowrap px-3 py-1.5 text-ink-soft">{o.stir ?? "—"}</td>
                 <td className="px-3 py-1.5 sm:pr-4">
-                  {o.pct === null || o.noStaff ? (
-                    <div className="text-right text-[0.75rem] text-ink-faint" title={o.noStaff ? T.noStaffHint : undefined}>
-                      {o.noStaff ? T.noStaff : T.noData}
-                    </div>
-                  ) : (
-                    <div className="flex items-center justify-end gap-2">
-                      <span className="hidden h-1.5 w-[72px] overflow-hidden rounded-full bg-line-soft sm:block" aria-hidden>
-                        <span className="block h-full rounded-full" style={{ width: `${o.pct * 100}%`, background: color }} />
-                      </span>
-                      <span className="tnum w-[52px] text-right font-semibold" style={{ color }}>
-                        {fmtPct(o.pct, 1)}
-                      </span>
-                    </div>
-                  )}
+                  <div className="flex items-center justify-end gap-2">
+                    <span className="hidden h-1.5 w-[72px] overflow-hidden rounded-full bg-line-soft sm:block" aria-hidden>
+                      <span className="block h-full rounded-full" style={{ width: `${o.pct * 100}%`, background: color }} />
+                    </span>
+                    <span className="tnum w-[52px] text-right font-semibold" style={{ color }}>
+                      {fmtPct(o.pct, 1)}
+                    </span>
+                  </div>
                 </td>
               </tr>
             );

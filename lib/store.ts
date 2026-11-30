@@ -32,7 +32,6 @@ import type {
 } from "./types";
 import type { StirAssign, TreeSnapshot } from "./argos-live";
 import type { IzohStore } from "./izoh";
-import type { TartibStore } from "./tartib";
 import type { StaffSnapshot, TaqDay } from "./taqsimlash";
 
 const KV_URL =
@@ -67,7 +66,6 @@ const K = {
   liveManifest: "argoslive:manifest",
   liveAssign: "argoslive:stirassign",
   izoh: "argoslive:izohlar",
-  tartib: "argoslive:tartib",
   staffLatest: "argoslive:staff:latest",
   staffHistory: "argoslive:staff:history",
 } as const;
@@ -221,7 +219,6 @@ export interface CompletionPutResult {
  */
 export async function publishCompletion(
   snapshot: CompletionSnapshot,
-  meta?: Pick<CompletionManifestEntry, "rule" | "noStaff">,
 ): Promise<CompletionPutResult> {
   const manifest = (await getCompletionManifest()) ?? {
     latestUrl: "",
@@ -234,7 +231,6 @@ export async function publishCompletion(
     url: K.compSnapshot,
     overall: snapshot.overall,
     regions: snapshot.regions,
-    ...(meta?.rule ? { rule: meta.rule, noStaff: meta.noStaff ?? 0 } : {}),
   };
   const kept = manifest.snapshots.filter((s) => s.date !== snapshot.date);
   const snapshots = [...kept, entry].sort((a, b) =>
@@ -384,24 +380,6 @@ export function updateIzohlar<T>(fn: (s: IzohStore) => { store: IzohStore | null
     return out;
   });
   izohQueue = run.catch(() => {});
-  return run;
-}
-
-/** The order of rows inside registry groups (lib/tartib.ts). */
-export async function getTartib(): Promise<TartibStore> {
-  const a = await readKey<TartibStore>(K.tartib);
-  return { groups: a?.groups ?? {} };
-}
-
-// Serialised like the notes, so two groups saved at once both stay.
-let tartibQueue: Promise<unknown> = Promise.resolve();
-export function updateTartib<T>(fn: (s: TartibStore) => { store: TartibStore | null; out: T }): Promise<T> {
-  const run = tartibQueue.then(async () => {
-    const { store, out } = fn(await getTartib());
-    if (store) await writeKey(K.tartib, store);
-    return out;
-  });
-  tartibQueue = run.catch(() => {});
   return run;
 }
 

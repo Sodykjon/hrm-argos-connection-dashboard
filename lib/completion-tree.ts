@@ -21,7 +21,6 @@ export function topRegion(region: string): string {
 
 export interface PlacedOrg extends CompletionOrg {
   bucket: string; // the CSV's own 17-way bucket, kept for the STIR-less fallback
-  noStaff?: true; // no staff at the org yet (lib/completion-staff.ts): shown, not counted
 }
 
 function stat(name: string, list: { completion: number }[]): CompletionRegionStat {
@@ -78,22 +77,17 @@ export function regroupDay(e: CompletionManifestEntry): CompletionManifestEntry 
 // ------------------------------------------------------------------------------------ the tree
 
 export interface CNode {
-  count: number; // every row shown, with or without a figure
-  avg: number; // 0..1, over the rows with a figure
+  count: number;
+  avg: number; // 0..1
   zero: number;
   below50: number;
-  noData: number; // registry rows the completion file has no figure for
-  noStaff: number; // orgs with no staff yet: shown, outside avg / 0% / below 50%
 }
 
 export interface COrg {
   name: string;
   stir: string | null;
-  pct: number | null; // 0..1; null = a registry row the completion file does not have
+  pct: number; // 0..1
   role?: TreeOrg["role"];
-  /** Other registry rows under the same STIR: one ARGOS organisation, one figure, shown once. */
-  units?: string[];
-  noStaff?: true;
 }
 
 export interface CBlock extends CNode {
@@ -114,24 +108,20 @@ export interface CRegion extends CNode {
   groups: CGroup[];
 }
 
-export function node(orgs: COrg[]): CNode {
-  const pcts = orgs.filter((o) => !o.noStaff).map((o) => o.pct).filter((p): p is number => p !== null);
+function node(orgs: COrg[]): CNode {
   return {
     count: orgs.length,
-    avg: pcts.length ? pcts.reduce((s, p) => s + p, 0) / pcts.length : 0,
-    zero: pcts.filter((p) => p === 0).length,
-    below50: pcts.filter((p) => p < 0.5).length,
-    noData: orgs.filter((o) => o.pct === null).length,
-    noStaff: orgs.filter((o) => o.noStaff && o.pct !== null).length,
+    avg: orgs.length ? orgs.reduce((s, o) => s + o.pct, 0) / orgs.length : 0,
+    zero: orgs.filter((o) => o.pct === 0).length,
+    below50: orgs.filter((o) => o.pct < 0.5).length,
   };
 }
 
 /**
- * The registry tree (lib/argos-live-view buildTree output) filled with completion figures: every
- * registry row appears in its place — rows sharing a STIR once, at the first, with the others listed
- * as `units` (one ARGOS organisation, one figure); a row the file has no figure for gets pct null.
- * Orgs the registry cannot place stay under their region as «unplaced». Without a registry, or with
- * a STIR-less CSV, the tree is region → republican bucket → organisations.
+ * The registry tree (lib/argos-live-view buildTree output) filled with completion figures: an
+ * organisation appears where its STIR sits in the registry, once (rows sharing a STIR take it at the
+ * first). Orgs the registry cannot place stay under their region as «unplaced». Without a registry,
+ * or with a STIR-less CSV, the tree is region → republican bucket → organisations.
  */
 export function completionTree(orgs: PlacedOrg[], registry?: TreeRegion[]): CRegion[] {
   const byStir = new Map<string, PlacedOrg>();
@@ -140,30 +130,16 @@ export function completionTree(orgs: PlacedOrg[], registry?: TreeRegion[]): CReg
   const out = new Map<string, CGroup[]>();
 
   if (registry && byStir.size) {
-    const sameStir = new Map<string, string[]>();
-    for (const r of registry)
-      for (const g of r.groups)
-        for (const t of g.orgs) if (t.stir) sameStir.set(t.stir, [...(sameStir.get(t.stir) ?? []), t.name]);
-    const shownStir = new Set<string>();
     for (const r of registry) {
       const groups: CGroup[] = [];
       for (const g of r.groups) {
         const take = (list: TreeOrg[]) => {
           const res: COrg[] = [];
           for (const t of list) {
-            if (t.stir && shownStir.has(t.stir)) continue;
             const c = t.stir ? byStir.get(t.stir) : undefined;
-            if (c) used.add(c);
-            const units = t.stir ? (sameStir.get(t.stir) ?? []).filter((n) => n !== t.name) : [];
-            if (t.stir) shownStir.add(t.stir);
-            res.push({
-              name: t.name,
-              stir: t.stir,
-              pct: c ? c.completion : null,
-              ...(t.role ? { role: t.role } : {}),
-              ...(units.length ? { units } : {}),
-              ...(c?.noStaff ? { noStaff: true as const } : {}),
-            });
+            if (!c || used.has(c)) continue;
+            used.add(c);
+            res.push({ name: t.name, stir: t.stir, pct: c.completion, ...(t.role ? { role: t.role } : {}) });
           }
           return res;
         };
@@ -186,7 +162,7 @@ export function completionTree(orgs: PlacedOrg[], registry?: TreeRegion[]): CReg
     if (used.has(o)) continue;
     const key = o.region === REPUBLIC && o.bucket !== REPUBLIC ? o.bucket : "";
     const m = rest.get(o.region) ?? new Map<string, COrg[]>();
-    m.set(key, [...(m.get(key) ?? []), { name: o.name, stir: o.stir ?? null, pct: o.completion, ...(o.noStaff ? { noStaff: true as const } : {}) }]);
+    m.set(key, [...(m.get(key) ?? []), { name: o.name, stir: o.stir ?? null, pct: o.completion }]);
     rest.set(o.region, m);
   }
   const placed = out.size > 0;
