@@ -20,7 +20,7 @@ export function CompletionDistribution({ data }: { data: DistBand[] }) {
       tooltip: {
         trigger: "axis",
         axisPointer: { type: "shadow" },
-        backgroundColor: "#0b3663",
+        backgroundColor: "#1f2a37",
         borderWidth: 0,
         textStyle: { color: "#fff", fontFamily: FONT_SANS, fontSize: 12 },
         formatter: (params: unknown) => {
@@ -32,14 +32,14 @@ export function CompletionDistribution({ data }: { data: DistBand[] }) {
       xAxis: {
         type: "category",
         data: data.map((d) => d.label),
-        axisLine: { lineStyle: { color: "#22334f" } },
+        axisLine: { lineStyle: { color: "#e3e1da" } },
         axisTick: { show: false },
-        axisLabel: { color: "#8ba0bd", fontFamily: FONT_MONO, fontSize: 11 },
+        axisLabel: { color: "#6b7480", fontFamily: FONT_MONO, fontSize: 11 },
       },
       yAxis: {
         type: "value",
-        splitLine: { lineStyle: { color: "#172a45" } },
-        axisLabel: { color: "#8ba0bd", fontFamily: FONT_MONO, fontSize: 11 },
+        splitLine: { lineStyle: { color: "#eeece6" } },
+        axisLabel: { color: "#6b7480", fontFamily: FONT_MONO, fontSize: 11 },
       },
       series: [
         {
@@ -52,7 +52,7 @@ export function CompletionDistribution({ data }: { data: DistBand[] }) {
           label: {
             show: true,
             position: "top",
-            color: "#a7bad6",
+            color: "#4f5a68",
             fontFamily: FONT_MONO,
             fontSize: 11,
             formatter: (p: { value: number }) => fmtInt(p.value),

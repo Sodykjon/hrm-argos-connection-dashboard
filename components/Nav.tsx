@@ -64,7 +64,7 @@ export function Nav() {
                   : path.startsWith(l.href);
                 const cls = l.highlight
                   ? active
-                    ? "bg-goal text-band font-semibold shadow-[0_0_14px_rgba(247,193,75,0.5)]"
+                    ? "bg-goal text-band font-semibold shadow-[0_0_14px_rgba(183,134,43,0.5)]"
                     : "border border-goal/60 bg-goal-soft text-goal font-semibold hover:bg-goal/20"
                   : active
                     ? "bg-white text-band"

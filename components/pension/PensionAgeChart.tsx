@@ -13,11 +13,11 @@ import { useS } from "@/lib/i18n/client";
 // pension within the decade), 60+ wears coral (already past it). Younger
 // bands stay a quiet blue so the risk zone owns the attention.
 const ZONE: Record<AgeBandKey, string> = {
-  u30: "#2b6ca3",
-  a3040: "#2b6ca3",
-  a4050: "#2b6ca3",
-  a5060: "#f7b23b",
-  a60p: "#ff5a63",
+  u30: "#2f6db5",
+  a3040: "#2f6db5",
+  a4050: "#2f6db5",
+  a5060: "#c99a3e",
+  a60p: "#c4553f",
 };
 
 export function PensionAgeChart({ stat }: { stat: KadrlarStat }) {
@@ -37,7 +37,7 @@ export function PensionAgeChart({ stat }: { stat: KadrlarStat }) {
       tooltip: {
         trigger: "axis",
         axisPointer: { type: "shadow" },
-        backgroundColor: "#0b3663",
+        backgroundColor: "#1f2a37",
         borderWidth: 0,
         textStyle: { color: "#fff", fontFamily: FONT_SANS, fontSize: 12 },
         formatter: (params: unknown) => {
@@ -51,9 +51,9 @@ export function PensionAgeChart({ stat }: { stat: KadrlarStat }) {
       },
       xAxis: {
         type: "value",
-        splitLine: { lineStyle: { color: "#172a45" } },
+        splitLine: { lineStyle: { color: "#eeece6" } },
         axisLabel: {
-          color: "#8ba0bd",
+          color: "#6b7480",
           fontFamily: FONT_MONO,
           fontSize: 11,
           // Head-counts run to six digits; thousands keep the axis readable.
@@ -64,9 +64,9 @@ export function PensionAgeChart({ stat }: { stat: KadrlarStat }) {
         type: "category",
         data: labels,
         inverse: true, // youngest at the top, reading downward into old age
-        axisLine: { lineStyle: { color: "#22334f" } },
+        axisLine: { lineStyle: { color: "#e3e1da" } },
         axisTick: { show: false },
-        axisLabel: { color: "#8ba0bd", fontFamily: FONT_SANS, fontSize: 11 },
+        axisLabel: { color: "#6b7480", fontFamily: FONT_SANS, fontSize: 11 },
       },
       series: [
         {
@@ -78,7 +78,7 @@ export function PensionAgeChart({ stat }: { stat: KadrlarStat }) {
             show: true,
             position: "right",
             distance: 6,
-            color: "#c6d4e8",
+            color: "#4f5a68",
             fontFamily: FONT_MONO,
             fontSize: 10.5,
             formatter: (p: { dataIndex: number }) => {

@@ -2,8 +2,8 @@ import type { KadrlarStat } from "@/lib/types";
 import { fmtInt, fmtPct } from "@/lib/format";
 import { getS } from "@/lib/i18n/server";
 
-const MEN = "#3fb6ff"; // sov blue
-const WOMEN = "#ff7eb6"; // pink
+const MEN = "#2f6db5"; // sov blue
+const WOMEN = "#b85c8a"; // pink
 
 /**
  * Overall gender composition, NOT per age band — checked 07.08.2026 against

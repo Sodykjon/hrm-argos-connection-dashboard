@@ -107,12 +107,12 @@ export function TrendChart({ history }: { history: ManifestEntry[] }) {
                   text: `↑ ${S.trend.deltaPts(
                     deltaPts.toFixed(1).replace(".", ","),
                   )}`,
-                  fill: "#2fd07a",
+                  fill: "#2e8a5f",
                   fontFamily: FONT_MONO,
                   fontSize: 22,
                   fontWeight: "bold",
-                  shadowBlur: 14,
-                  shadowColor: "rgba(47,208,122,0.5)",
+                  shadowBlur: 0,
+                  shadowColor: "rgba(46,138,95,0.5)",
                 },
               },
               {
@@ -122,7 +122,7 @@ export function TrendChart({ history }: { history: ManifestEntry[] }) {
                 silent: true,
                 style: {
                   text: S.trend.sinceFirst,
-                  fill: "#7086a4",
+                  fill: "#8a93a0",
                   fontFamily: FONT_SANS,
                   fontSize: 11,
                 },
@@ -134,7 +134,7 @@ export function TrendChart({ history }: { history: ManifestEntry[] }) {
         // Item trigger on the dot series only: the shaping curve must never
         // answer a hover with an interpolated value.
         trigger: "item",
-        backgroundColor: "#0b3663",
+        backgroundColor: "#1f2a37",
         borderWidth: 0,
         textStyle: { color: "#fff", fontFamily: FONT_SANS, fontSize: 12 },
         formatter: (params: unknown) => {
@@ -156,10 +156,10 @@ export function TrendChart({ history }: { history: ManifestEntry[] }) {
         max: n - 1 + 0.2,
         interval: 1,
         splitLine: { show: false },
-        axisLine: { lineStyle: { color: "#22334f" } },
+        axisLine: { lineStyle: { color: "#e3e1da" } },
         axisTick: { show: false },
         axisLabel: {
-          color: "#8ba0bd",
+          color: "#6b7480",
           fontFamily: FONT_MONO,
           fontSize: 11,
           // Labels pinned to the integer slots explicitly. Interval ticks on a
@@ -186,9 +186,9 @@ export function TrendChart({ history }: { history: ManifestEntry[] }) {
         min: ({ min }: { min: number }) =>
           Math.max(0, Math.floor((min - 3) / 5) * 5),
         max: 100,
-        splitLine: { lineStyle: { color: "#172a45" } },
+        splitLine: { lineStyle: { color: "#eeece6" } },
         axisLabel: {
-          color: "#8ba0bd",
+          color: "#6b7480",
           fontFamily: FONT_MONO,
           fontSize: 11,
           formatter: "{value}%",
@@ -205,19 +205,19 @@ export function TrendChart({ history }: { history: ManifestEntry[] }) {
           smoothMonotone: "x",
           symbol: "none",
           data: curveData,
-          lineStyle: { color: "#2fd07a", width: 3, shadowBlur: 12, shadowColor: "rgba(47,208,122,0.55)" },
-          areaStyle: { color: "rgba(47,208,122,0.14)" },
+          lineStyle: { color: "#2e8a5f", width: 3, shadowBlur: 0, shadowColor: "rgba(46,138,95,0.55)" },
+          areaStyle: { color: "rgba(46,138,95,0.14)" },
           markLine: {
             silent: true,
             symbol: "none",
             data: [
               {
                 yAxis: 100,
-                lineStyle: { color: "#f7c14b", type: "dashed", width: 1.5 },
+                lineStyle: { color: "#b7862b", type: "dashed", width: 1.5 },
                 label: {
                   formatter: S.goal.target100,
                   position: "insideEndTop",
-                  color: "#f7c14b",
+                  color: "#b7862b",
                   fontFamily: FONT_MONO,
                   fontSize: 10,
                 },
@@ -228,11 +228,11 @@ export function TrendChart({ history }: { history: ManifestEntry[] }) {
                 ? [
                     {
                       yAxis: toPct(first.percent),
-                      lineStyle: { color: "#7086a4", type: "dashed" as const, width: 1 },
+                      lineStyle: { color: "#8a93a0", type: "dashed" as const, width: 1 },
                       label: {
                         formatter: `${fmtDate(first.date)} · ${fmtPct(first.percent, 1)}`,
                         position: "insideStartBottom" as const,
-                        color: "#7086a4",
+                        color: "#8a93a0",
                         fontFamily: FONT_MONO,
                         fontSize: 10,
                       },
@@ -252,14 +252,14 @@ export function TrendChart({ history }: { history: ManifestEntry[] }) {
                 silent: true,
                 symbolSize: 9,
                 data: [knee],
-                itemStyle: { color: "#2fd07a", borderColor: "#081222", borderWidth: 2 },
+                itemStyle: { color: "#2e8a5f", borderColor: "#f5f4f0", borderWidth: 2 },
                 label: {
                   show: true,
                   position: "bottom" as const,
                   formatter: `${KNEE_DATE_LABEL} · ${KNEE_PCT}%`,
                   fontFamily: FONT_MONO,
                   fontSize: 11,
-                  color: "#8ba0bd",
+                  color: "#6b7480",
                 },
               },
             ]
@@ -270,14 +270,14 @@ export function TrendChart({ history }: { history: ManifestEntry[] }) {
           type: "scatter",
           symbolSize: 9,
           data: dotsData,
-          itemStyle: { color: "#2fd07a", borderColor: "#081222", borderWidth: 2 },
+          itemStyle: { color: "#2e8a5f", borderColor: "#f5f4f0", borderWidth: 2 },
           label: {
             show: true,
             position: "top",
             fontFamily: FONT_MONO,
             fontSize: 11,
             fontWeight: "bold",
-            color: "#eaf1fb",
+            color: "#1f2a37",
             formatter: (p: unknown) => {
               const { dataIndex, value } = p as {
                 dataIndex: number;

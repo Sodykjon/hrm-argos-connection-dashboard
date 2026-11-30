@@ -6,12 +6,12 @@ import { fmtInt } from "@/lib/format";
 import type { EChartsOption } from "@/lib/echarts";
 import { useS } from "@/lib/i18n/client";
 
-const WORKING = "#ff5a63"; // un — already at pension age
-const REACHING = "#f7b23b"; // warn — reaches it this year
+const WORKING = "#c4553f"; // un — already at pension age
+const REACHING = "#c99a3e"; // warn — reaches it this year
 // och, the design system's "neutral/other" token. The first cut used the ring
-// track colour #1b3157, which against the card background read as an empty
+// track colour #ebe8e1, which against the card background read as an empty
 // track rather than as the workforce the two hot segments are part of.
-const REST = "#7488a6";
+const REST = "#8a93a0";
 
 /**
  * The hero's composition ring: pension-age and reaching-this-year as slices of
@@ -53,15 +53,15 @@ export function PensionDonut({
         data: [
           {
             value: working,
-            itemStyle: { color: WORKING, borderColor: "#0d1d36", borderWidth: 2, borderRadius: 3 },
+            itemStyle: { color: WORKING, borderColor: "#ffffff", borderWidth: 2, borderRadius: 3 },
           },
           {
             value: reaching,
-            itemStyle: { color: REACHING, borderColor: "#0d1d36", borderWidth: 2, borderRadius: 3 },
+            itemStyle: { color: REACHING, borderColor: "#ffffff", borderWidth: 2, borderRadius: 3 },
           },
           {
             value: rest,
-            itemStyle: { color: REST, borderColor: "#0d1d36", borderWidth: 2 },
+            itemStyle: { color: REST, borderColor: "#ffffff", borderWidth: 2 },
           },
         ],
       },

@@ -16,7 +16,7 @@ interface UzMapProps {
   domainMin?: number;
 }
 
-const RAMP = ["#ff5a63", "#f7b23b", "#9ee34f", "#2fd07a"];
+const RAMP = ["#c4553f", "#c99a3e", "#9bbf5a", "#2e8a5f"];
 
 // Tiny enclave city-regions that are hard to click on the choropleth — shown as
 // clickable labeled markers layered on top. [lng, lat] of the city center.
@@ -120,7 +120,7 @@ export function UzMap({ regions, activeRegion, onHover, onSelect, domainMin = 0 
       {
         tooltip: {
           trigger: "item",
-          backgroundColor: "#0b3663",
+          backgroundColor: "#1f2a37",
           borderWidth: 0,
           padding: [10, 12],
           textStyle: { color: "#fff", fontFamily: canvasFont(FONT_SANS), fontSize: 12 },
@@ -137,7 +137,7 @@ export function UzMap({ regions, activeRegion, onHover, onSelect, domainMin = 0 
           calculable: true,
           text: ["100%", domainMin > 0 ? `≤${domainMin * 100}%` : "0%"],
           inRange: { color: RAMP },
-          textStyle: { color: "#8ba0bd", fontFamily: canvasFont(FONT_MONO), fontSize: 10 },
+          textStyle: { color: "#6b7480", fontFamily: canvasFont(FONT_MONO), fontSize: 10 },
         },
         // invisible geo, aligned to the map series, as the coordinate system for markers
         geo: {
@@ -158,23 +158,23 @@ export function UzMap({ regions, activeRegion, onHover, onSelect, domainMin = 0 
             layoutCenter: MAP_LAYOUT.center,
             layoutSize: MAP_LAYOUT.size,
             itemStyle: {
-              borderColor: "rgba(140,175,225,0.16)",
+              borderColor: "rgba(31,42,55,0.08)",
               borderWidth: 1,
-              areaColor: "#152c4e",
+              areaColor: "#e3e1da",
             },
             emphasis: {
               label: {
                 show: true,
-                color: "#eaf1fb",
+                color: "#1f2a37",
                 fontFamily: canvasFont(FONT_SANS),
                 fontWeight: 600,
                 fontSize: 11,
               },
               itemStyle: {
-                borderColor: "#3fb6ff",
+                borderColor: "#2f6db5",
                 borderWidth: 1.5,
-                shadowBlur: 16,
-                shadowColor: "rgba(63,182,255,0.6)",
+                shadowBlur: 0,
+                shadowColor: "rgba(47,109,181,0.6)",
               },
             },
             label: { show: false },
@@ -190,8 +190,8 @@ export function UzMap({ regions, activeRegion, onHover, onSelect, domainMin = 0 
             itemStyle: {
               borderColor: "#ffffff",
               borderWidth: 2,
-              shadowBlur: 5,
-              shadowColor: "rgba(11,27,43,0.35)",
+              shadowBlur: 0,
+              shadowColor: "rgba(31,42,55,0.10)",
             },
             // label hidden by default — shown only on hover (emphasis)
             label: { show: false },
@@ -202,14 +202,14 @@ export function UzMap({ regions, activeRegion, onHover, onSelect, domainMin = 0 
                 position: "right",
                 distance: 6,
                 formatter: (p: { name: string }) => regionLabelShort(p.name, lang),
-                color: "#eaf1fb",
+                color: "#1f2a37",
                 fontFamily: canvasFont(FONT_SANS),
                 fontWeight: 600,
                 fontSize: 10.5,
-                backgroundColor: "#0c1f3b",
+                backgroundColor: "#f5f4f0",
                 padding: [3, 6],
                 borderRadius: 5,
-                borderColor: "#3fb6ff",
+                borderColor: "#2f6db5",
                 borderWidth: 1,
               },
             },

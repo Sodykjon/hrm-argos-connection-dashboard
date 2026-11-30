@@ -83,7 +83,7 @@ export default function LoginPage() {
         className="pointer-events-none absolute left-1/2 top-1/2 h-[540px] w-[540px] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-70"
         style={{
           background:
-            "radial-gradient(circle, rgba(63,182,255,0.13), transparent 62%)",
+            "radial-gradient(circle, rgba(47,109,181,0.13), transparent 62%)",
         }}
       />
 
@@ -106,7 +106,10 @@ export default function LoginPage() {
         >
           {/* language — chosen before signing in */}
           <motion.div {...mi} className="mb-4 flex justify-end">
-            <LangSwitch />
+            {/* LangSwitch is styled for the dark header band — give it one here too. */}
+            <span className="inline-flex rounded-full bg-band">
+              <LangSwitch />
+            </span>
           </motion.div>
 
           {/* live status strip */}
@@ -129,7 +132,7 @@ export default function LoginPage() {
 
           {/* emblem */}
           <motion.div {...mi} className="flex justify-center">
-            <span className="relative grid h-20 w-20 place-items-center rounded-full bg-white p-1.5 shadow-[0_6px_30px_rgba(63,182,255,0.45)]">
+            <span className="relative grid h-20 w-20 place-items-center rounded-full bg-white p-1.5 shadow-[0_6px_30px_rgba(47,109,181,0.45)]">
               <Image
                 src="/moh-logo.jpg"
                 alt={S.login.ministry}
@@ -227,7 +230,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={status === "loading" || status === "success" || !password}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-sov px-5 py-3 text-[0.95rem] font-semibold text-white shadow-[0_6px_20px_rgba(63,182,255,0.3)] transition-colors hover:bg-sov-deep disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-sov px-5 py-3 text-[0.95rem] font-semibold text-white shadow-[0_6px_20px_rgba(47,109,181,0.3)] transition-colors hover:bg-sov-deep disabled:cursor-not-allowed disabled:opacity-60"
             >
               {status === "loading" && (
                 <svg className="animate-spin" width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden>

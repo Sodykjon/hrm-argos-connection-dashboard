@@ -17,7 +17,7 @@ interface VakansiyaMapProps {
 }
 
 // Green -> red: a high vacancy rate is a staffing gap, so high is bad.
-const RAMP = ["#2fd07a", "#9ee34f", "#f7b23b", "#ff5a63"];
+const RAMP = ["#2e8a5f", "#9bbf5a", "#c99a3e", "#c4553f"];
 
 const ENCLAVE_MARKERS: Record<string, [number, number]> = {
   "Тошкент шаҳри": [69.28, 41.31],
@@ -120,7 +120,7 @@ export function VakansiyaMap({
       {
         tooltip: {
           trigger: "item",
-          backgroundColor: "#0b3663",
+          backgroundColor: "#1f2a37",
           borderWidth: 0,
           padding: [10, 12],
           textStyle: { color: "#fff", fontFamily: canvasFont(FONT_SANS), fontSize: 12 },
@@ -139,7 +139,7 @@ export function VakansiyaMap({
           calculable: false,
           text: [fmtPct(ramp.max, 1), fmtPct(ramp.min, 1)],
           inRange: { color: RAMP },
-          textStyle: { color: "#8ba0bd", fontFamily: canvasFont(FONT_MONO), fontSize: 10 },
+          textStyle: { color: "#6b7480", fontFamily: canvasFont(FONT_MONO), fontSize: 10 },
         },
         geo: {
           map: "uzbekistan",
@@ -159,23 +159,23 @@ export function VakansiyaMap({
             layoutCenter: MAP_LAYOUT.center,
             layoutSize: MAP_LAYOUT.size,
             itemStyle: {
-              borderColor: "rgba(140,175,225,0.16)",
+              borderColor: "rgba(31,42,55,0.08)",
               borderWidth: 1,
-              areaColor: "#152c4e",
+              areaColor: "#e3e1da",
             },
             emphasis: {
               label: {
                 show: true,
-                color: "#eaf1fb",
+                color: "#1f2a37",
                 fontFamily: canvasFont(FONT_SANS),
                 fontWeight: 600,
                 fontSize: 11,
               },
               itemStyle: {
-                borderColor: "#3fb6ff",
+                borderColor: "#2f6db5",
                 borderWidth: 1.5,
-                shadowBlur: 16,
-                shadowColor: "rgba(63,182,255,0.6)",
+                shadowBlur: 0,
+                shadowColor: "rgba(47,109,181,0.6)",
               },
             },
             label: { show: false },
@@ -191,8 +191,8 @@ export function VakansiyaMap({
             itemStyle: {
               borderColor: "#ffffff",
               borderWidth: 2,
-              shadowBlur: 5,
-              shadowColor: "rgba(11,27,43,0.35)",
+              shadowBlur: 0,
+              shadowColor: "rgba(31,42,55,0.10)",
             },
             label: { show: false },
             emphasis: {
@@ -202,14 +202,14 @@ export function VakansiyaMap({
                 position: "right",
                 distance: 6,
                 formatter: (p: { name: string }) => regionLabelShort(p.name, lang),
-                color: "#eaf1fb",
+                color: "#1f2a37",
                 fontFamily: canvasFont(FONT_SANS),
                 fontWeight: 600,
                 fontSize: 10.5,
-                backgroundColor: "#0c1f3b",
+                backgroundColor: "#f5f4f0",
                 padding: [3, 6],
                 borderRadius: 5,
-                borderColor: "#3fb6ff",
+                borderColor: "#2f6db5",
                 borderWidth: 1,
               },
             },

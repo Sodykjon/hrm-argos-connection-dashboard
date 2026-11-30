@@ -11,9 +11,9 @@ const SEGMENTS: Array<{
   { keys: ["vrach"], labelKey: "vrach", color: "var(--color-sov)" },
   { keys: ["orta"], labelKey: "orta", color: "var(--color-ul)" },
   // Violet, not gold: goal/warn are near-identical ambers, and the two sat
-  // adjacent in the stack — indistinguishable categories. #b78af7 clears the
+  // adjacent in the stack — indistinguishable categories. #7e6bb3 clears the
   // CVD gate against both neighbours on this surface.
-  { keys: ["kichik"], labelKey: "kichik", color: "#b78af7" },
+  { keys: ["kichik"], labelKey: "kichik", color: "#7e6bb3" },
   { keys: ["boshqa"], labelKey: "boshqa", color: "var(--color-warn)" },
   { keys: ["notibbiy", "provfarm"], labelKey: "rest", color: "var(--color-och)" },
 ];

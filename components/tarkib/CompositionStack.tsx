@@ -8,7 +8,7 @@ const SEGMENTS: Array<{ keys: string[]; labelKey: "vrach" | "orta" | "kichik" | 
   { keys: ["orta"], labelKey: "orta", color: "var(--color-ul)" },
   // Violet, not gold: goal/warn are near-identical ambers and sat adjacent in
   // the stack — indistinguishable categories (CVD-checked on this surface).
-  { keys: ["kichik"], labelKey: "kichik", color: "#b78af7" },
+  { keys: ["kichik"], labelKey: "kichik", color: "#7e6bb3" },
   { keys: ["boshqa"], labelKey: "boshqa", color: "var(--color-warn)" },
   { keys: ["notibbiy", "provfarm"], labelKey: "rest", color: "var(--color-och)" },
 ];

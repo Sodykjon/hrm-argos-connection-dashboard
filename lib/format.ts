@@ -77,10 +77,10 @@ export function rampColorIn(pct: number, lo: number): string {
 export function rampColor(pct: number): string {
   // pct in [0,1]
   const stops: Array<[number, [number, number, number]]> = [
-    [0.0, [0xe4, 0x48, 0x3d]], // red
-    [0.5, [0xf0, 0xa0, 0x20]], // amber
-    [0.75, [0x8d, 0xc6, 0x3f]], // yellow-green
-    [1.0, [0x10, 0xa0, 0x6d]], // green
+    [0.0, [0xc4, 0x55, 0x3f]], // red (muted)
+    [0.5, [0xd4, 0xa0, 0x3a]], // amber (muted)
+    [0.75, [0x9b, 0xbf, 0x5a]], // yellow-green (muted)
+    [1.0, [0x2e, 0x8a, 0x5f]], // green (muted)
   ];
   const p = Math.max(0, Math.min(1, pct));
   for (let i = 0; i < stops.length - 1; i++) {

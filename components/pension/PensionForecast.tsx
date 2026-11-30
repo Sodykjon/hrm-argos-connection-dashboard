@@ -8,7 +8,7 @@ import { fmtInt, fmtPct, toPct } from "@/lib/format";
 import { FONT_MONO, FONT_SANS, type EChartsOption } from "@/lib/echarts";
 import { useS } from "@/lib/i18n/client";
 
-const AMBER = "#f7b23b";
+const AMBER = "#c99a3e";
 
 /**
  * Four horizons of the same share. The first two bars are measurements and are
@@ -36,7 +36,7 @@ export function PensionForecast({ stat }: { stat: KadrlarStat }) {
         trigger: "axis",
         axisPointer: { type: "shadow" },
         confine: true,
-        backgroundColor: "#0b3663",
+        backgroundColor: "#1f2a37",
         borderWidth: 0,
         textStyle: { color: "#fff", fontFamily: FONT_SANS, fontSize: 12 },
         formatter: (params: unknown) => {
@@ -48,15 +48,15 @@ export function PensionForecast({ stat }: { stat: KadrlarStat }) {
       xAxis: {
         type: "category",
         data: points.map((p) => LABEL[p.key]),
-        axisLine: { lineStyle: { color: "#22334f" } },
+        axisLine: { lineStyle: { color: "#e3e1da" } },
         axisTick: { show: false },
-        axisLabel: { color: "#8ba0bd", fontFamily: FONT_SANS, fontSize: 11 },
+        axisLabel: { color: "#6b7480", fontFamily: FONT_SANS, fontSize: 11 },
       },
       yAxis: {
         type: "value",
-        splitLine: { lineStyle: { color: "#172a45" } },
+        splitLine: { lineStyle: { color: "#eeece6" } },
         axisLabel: {
-          color: "#8ba0bd",
+          color: "#6b7480",
           fontFamily: FONT_MONO,
           fontSize: 11,
           formatter: (v: number) => `${v}%`,
@@ -71,7 +71,7 @@ export function PensionForecast({ stat }: { stat: KadrlarStat }) {
             position: "top",
             fontFamily: FONT_MONO,
             fontSize: 12,
-            color: "#eaf1fb",
+            color: "#1f2a37",
             formatter: (p: unknown) =>
               fmtPct(((p as { value: number }).value ?? 0) / 100, 1),
           },
@@ -79,7 +79,7 @@ export function PensionForecast({ stat }: { stat: KadrlarStat }) {
             value: toPct(p.share),
             itemStyle: p.estimate
               ? {
-                  color: "rgba(247,178,59,0.30)",
+                  color: "rgba(201,154,62,0.30)",
                   borderColor: AMBER,
                   borderWidth: 1.5,
                   borderType: "dashed" as const,

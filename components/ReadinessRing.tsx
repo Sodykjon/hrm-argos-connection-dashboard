@@ -32,7 +32,7 @@ export function ReadinessRing({
               // Scale with the ring: 34px fits the 186px ring; the 92px card ring needs ~17px.
               fontSize: Math.round(size * 0.18),
               fontWeight: 600,
-              color: "#eaf1fb",
+              color: "#1f2a37",
             },
           },
         }
@@ -52,11 +52,11 @@ export function ReadinessRing({
             itemStyle: {
               color,
               borderRadius: 12,
-              shadowBlur: 22,
+              shadowBlur: 0,
               shadowColor: color,
             },
           },
-          { value: 100 - pct, itemStyle: { color: "#1b3157" } },
+          { value: 100 - pct, itemStyle: { color: "#ebe8e1" } },
         ],
       },
     ],
